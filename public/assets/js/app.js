@@ -5,7 +5,6 @@
   var DATASETS = [];
 
   var ICONS = {
-    logo: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>',
     telegram: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 15.27 9.6 19.3c.39 0 .56-.17.76-.37l1.83-1.75 3.79 2.78c.7.38 1.19.18 1.38-.64l2.5-11.75c.23-1.04-.37-1.45-1.05-1.2L3.1 11.1c-1 .39-.98.95-.17 1.2l3.76 1.17 8.73-5.5c.41-.27.79-.12.48.15"/></svg>',
     discord: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37A19.8 19.8 0 0 0 15.4 2.85a13.9 13.9 0 0 0-.63 1.29 18.4 18.4 0 0 0-5.53 0 12.6 12.6 0 0 0-.64-1.29 19.7 19.7 0 0 0-4.93 1.53C.53 9.05-.32 13.6.1 18.1a19.9 19.9 0 0 0 6.04 3.05c.49-.67.92-1.37 1.3-2.11a12.9 12.9 0 0 1-2.04-.98l.5-.39a14.2 14.2 0 0 0 12.2 0l.5.39c-.65.39-1.33.71-2.05.98.38.74.81 1.45 1.3 2.11a19.8 19.8 0 0 0 6.05-3.05c.5-5.22-.84-9.73-3.55-13.73ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.95-2.42 2.16-2.42s2.18 1.1 2.16 2.42c0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.19 0-2.16-1.08-2.16-2.42 0-1.33.95-2.42 2.16-2.42 1.2 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>',
     check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
@@ -53,11 +52,12 @@
 
   // ---------- Shared layout ----------
   function renderLayout(page) {
+    var logo = '<span class="logo-mark"><img src="assets/img/logo-geosai.webp" alt="" width="708" height="1536"></span>';
     var header = document.getElementById("site-header");
     if (header) {
       header.innerHTML =
         '<div class="container">' +
-        '<a class="logo" href="index.html"><span class="logo-mark">' + ICONS.logo + '</span><span class="name">' + esc(SITE.name) + "</span></a>" +
+        '<a class="logo" href="index.html" aria-label="' + esc(SITE.name) + '">' + logo + '<span class="name">' + esc(SITE.name) + "</span></a>" +
         '<nav class="nav" aria-label="Navigasi utama">' +
         '<a href="services.html"' + (page === "services" ? ' class="active"' : "") + ">Layanan</a>" +
         '<a href="index.html#katalog"' + (page === "home" || page === "dataset" ? ' class="active"' : "") + ">Data</a>" +
@@ -74,7 +74,7 @@
     if (footer) {
       footer.innerHTML =
         '<div class="container"><div class="footer-grid">' +
-        '<div><a class="logo" href="index.html"><span class="logo-mark">' + ICONS.logo + "</span>" + esc(SITE.name) + "</a>" +
+        '<div><a class="logo" href="index.html">' + logo + esc(SITE.name) + "</a>" +
         "<p>" + esc(SITE.tagline) + "</p></div>" +
         '<div><h4>Layanan</h4><ul><li><a href="services.html#uji-tuntas">Uji tuntas spasial</a></li><li><a href="services.html#penginderaan-jauh">Penginderaan jauh</a></li><li><a href="services.html#karbon">Proyek karbon</a></li><li><a href="services.html">Semua layanan</a></li></ul></div>' +
         '<div><h4>Data</h4><ul><li><a href="index.html#katalog">Katalog dataset</a></li><li><a href="buat-peta.html">Buat peta gratis</a></li><li><a href="konversi-data.html">Konversi data gratis</a></li><li><a href="lihat-geotiff.html">Lihat GeoTIFF gratis</a></li><li><a href="ekstrak-pdf.html">Ekstrak peta PDF gratis</a></li><li><a href="analisis-spasial.html">Analisis spasial gratis</a></li><li><a href="contact.html">Minta sampel</a></li></ul></div>' +

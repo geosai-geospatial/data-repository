@@ -30,6 +30,7 @@
     status.hidden = !message;
   }
 
+  showStatus("Memuat peta medan…");
   try {
     if (!window.maplibregl) throw new Error("MapLibre unavailable");
     const response = await fetch("https://tiles.openfreemap.org/styles/liberty", {

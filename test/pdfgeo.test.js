@@ -217,6 +217,23 @@ test("reads ISO 32000 GeoPDF georeferencing (/VP, /Measure, /GCS)", async () => 
   assert.deepEqual(vp.points[1], { px: 36, py: 475, lat: -7.87, lon: 114.27 });
 });
 
+test("selects the first georeferenced page in document order", async () => {
+  const page = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100]";
+  const viewport = " /VP [ << /BBox [0 0 100 100] /Measure << /Subtype /GEO " +
+    "/GPTS [-8 112 -7 112 -7 113 -8 113] /LPTS [0 0 0 1 1 1 1 0] >> >> ]";
+  const bytes = pdf([
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R 5 0 R 4 0 R] /Count 3 >>",
+    page + " >>",
+    page + viewport + " >>",
+    page + viewport + " >>",
+  ], 1);
+  const refs = [{ num: 3 }, { num: 5 }, { num: 4 }];
+  assert.equal((await PG.readGeoPdf(bytes, refs)).pageIndex, 1);
+  assert.equal(await PG.readGeoPdf(bytes, refs[0]), null);
+  assert.equal(await PG.readGeoPdf(bytes, [{ num: 999 }]), null);
+});
+
 test("reads GeoPDF dictionaries packed in a compressed object stream", async () => {
   const objs = [
     "<< /Type /Page /Parent 2 0 R /VP [ 5 0 R ] >>",

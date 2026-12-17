@@ -10,6 +10,9 @@
   const flat = document.getElementById("terrain-flat");
   const relief = document.getElementById("terrain-relief");
   const reset = document.getElementById("terrain-reset");
+  const verticalScale = document.getElementById("terrain-z");
+  const scaleValue = document.getElementById("terrain-z-value");
+  const scaleFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
   const status = document.getElementById("terrain-status");
   const dem = {
     type: "raster-dem",
@@ -19,7 +22,9 @@
     encoding: "terrarium",
     attribution: '<a href="https://www.mapzen.com/blog/terrain-tile-service/">Mapzen Terrain Tiles</a>',
   };
-  const terrain = { source: "elevation", exaggeration: 1.5 };
+  function terrainSettings() {
+    return { source: "elevation", exaggeration: verticalScale.valueAsNumber };
+  }
   const initialView = locations.bromo;
   let map;
   let in3D = true;
@@ -47,7 +52,7 @@
       source: "shade",
       paint: { "hillshade-shadow-color": "#324438", "hillshade-exaggeration": 0.4 },
     });
-    style.terrain = terrain;
+    style.terrain = terrainSettings();
     map = new maplibregl.Map({
       container: "terrain-map",
       style,
@@ -65,12 +70,13 @@
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
   map.on("error", (event) => {
-    if (!event.sourceId) return;
+    if (!event.sourceId || event.sourceId.startsWith("file-overlay-")) return;
     sourceError = true;
     showStatus("Sebagian data peta gagal dimuat. Coba geser peta atau muat ulang halaman.");
   });
   map.once("load", () => {
-    [location, flat, relief, reset].forEach((control) => { control.disabled = false; });
+    window.initTerrainLayers(map);
+    [location, flat, relief, reset, verticalScale].forEach((control) => { control.disabled = false; });
     if (!sourceError) showStatus("");
   });
   map.on("movestart", () => { sourceError = false; });
@@ -94,13 +100,21 @@
     flat.setAttribute("aria-pressed", String(!in3D));
     relief.setAttribute("aria-pressed", String(in3D));
     map.setMaxPitch(in3D ? 75 : 0);
-    map.setTerrain(in3D ? terrain : null);
+    verticalScale.disabled = !in3D;
+    map.setTerrain(in3D ? terrainSettings() : null);
     map.easeTo({
       pitch: in3D ? 60 : 0,
       bearing: in3D ? locations[location.value].bearing : 0,
       duration: 550,
     });
   }
+
+  verticalScale.addEventListener("input", () => {
+    const value = scaleFormat.format(verticalScale.valueAsNumber);
+    scaleValue.textContent = value + "×";
+    verticalScale.setAttribute("aria-valuetext", value + " kali");
+    if (in3D) map.setTerrain(terrainSettings());
+  });
 
   location.addEventListener("change", goToLocation);
   reset.addEventListener("click", goToLocation);

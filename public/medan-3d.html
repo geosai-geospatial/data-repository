@@ -22,7 +22,7 @@
     <h1>Peta Medan 3D</h1>
     <p>Jelajahi lereng, kawah, dan kaldera Indonesia dari berbagai sudut.</p>
   </div>
-  <section class="terrain-viewer" aria-label="Penjelajah medan Indonesia">
+  <section class="terrain-viewer" id="terrain-viewer" aria-label="Penjelajah medan Indonesia">
     <div class="terrain-toolbar">
       <div class="terrain-location">
         <label for="terrain-location">Lokasi</label>
@@ -39,11 +39,26 @@
         </div>
         <button id="terrain-reset" type="button" disabled>Atur ulang</button>
       </div>
+      <div class="terrain-scale">
+        <label for="terrain-z">Skala vertikal</label>
+        <input id="terrain-z" type="range" min="0.5" max="3" step="0.1" value="1" aria-valuetext="1 kali" disabled>
+        <output id="terrain-z-value" for="terrain-z">1×</output>
+      </div>
     </div>
     <div class="terrain-stage">
+      <div class="terrain-drop-guide" aria-hidden="true">Lepas file untuk menampilkan layer</div>
       <div id="terrain-map" role="region" aria-label="Peta interaktif medan Indonesia" aria-describedby="terrain-help"></div>
       <p id="terrain-status" role="status" hidden></p>
       <noscript><p class="terrain-noscript">Aktifkan JavaScript untuk membuka peta medan.</p></noscript>
+    </div>
+    <div class="terrain-files">
+      <div class="terrain-file-picker">
+        <label for="terrain-file">Tambahkan layer</label>
+        <input id="terrain-file" type="file" accept=".geojson,.json,.pdf,.geopdf,application/geo+json,application/pdf" aria-describedby="terrain-file-help" disabled>
+        <p id="terrain-file-help">Seret GeoJSON atau GeoPDF ke peta, atau pilih file. File diproses di browser.</p>
+      </div>
+      <ul id="terrain-layers" aria-label="Layer dari file" hidden></ul>
+      <p id="terrain-file-status" role="status" hidden></p>
     </div>
   </section>
   <p id="terrain-help">Geser untuk menjelajah. Di komputer, tarik dengan tombol kanan untuk memutar dan memiringkan peta. Di HP, putar atau geser dua jari ke atas atau ke bawah.</p>
@@ -53,6 +68,11 @@
 <script src="assets/js/config.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js" defer></script>
+<script src="assets/js/staticmap.js" defer></script>
+<script src="assets/js/geoconvert.js" defer></script>
+<script src="assets/js/geotiff.js" defer></script>
+<script src="assets/js/pdfgeo.js" defer></script>
+<script src="assets/js/terrainlayers.js" defer></script>
 <script src="assets/js/terrain.js" defer></script>
 </body>
 </html>

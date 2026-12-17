@@ -65,3 +65,59 @@
   .terrain-location { flex: 1 1 100%; }
   .terrain-location select { flex: 1; min-width: 0; }
 }
+
+.terrain-scale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: .88rem;
+  font-weight: 600;
+}
+.terrain-scale input {
+  width: min(112px, 29vw);
+  height: 32px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+.terrain-scale output { min-width: 3ch; color: var(--brand-ink); font-variant-numeric: tabular-nums; }
+.terrain-files { padding: 12px 14px; border-top: 1px solid var(--border); font-size: .88rem; }
+.terrain-file-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; }
+.terrain-file-picker label { font-weight: 600; }
+.terrain-file-picker input { min-width: 0; max-width: 100%; font: inherit; }
+.terrain-file-picker input::file-selector-button,
+.terrain-files button {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--brand-ink);
+  font: inherit;
+}
+.terrain-file-picker input::file-selector-button { margin-right: 8px; }
+.terrain-file-picker input:not(:disabled)::file-selector-button, .terrain-files button { cursor: pointer; }
+#terrain-file-help { flex-basis: 100%; margin: 0; color: var(--muted); }
+#terrain-layers { margin: 10px 0 0; padding: 0; list-style: none; }
+#terrain-layers li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--border); }
+#terrain-layers li span, #terrain-file-status { overflow-wrap: anywhere; }
+#terrain-file-status { margin: 8px 0 0; }
+#terrain-file-status[data-error="true"] { color: #9a3412; }
+.terrain-drop-guide {
+  display: none;
+  position: absolute;
+  inset: 12px;
+  z-index: 2;
+  place-items: center;
+  padding: 12px;
+  border: 2px dashed var(--brand);
+  border-radius: 12px;
+  background: rgb(231 243 239 / 90%);
+  color: var(--brand-ink);
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+.terrain-viewer.is-dragging .terrain-drop-guide { display: grid; }

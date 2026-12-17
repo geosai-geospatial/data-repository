@@ -879,7 +879,9 @@
 
   // Georeferencing stored in the PDF for one page (pageRef: pdf.js page.ref).
   // Resolves to null or { source, viewports: [{ bbox, epsg, name, points:
-  // [{ px, py, lon, lat }] }] }, largest viewport first.
+  // [{ px, py, lon, lat }] }] }, largest viewport first. An array of
+  // page references selects the first georeferenced page in that order and
+  // also returns its zero-based pageIndex.
   function readGeoPdf(bytes, pageRef) {
     var s = latin1(bytes.subarray(0, Math.min(bytes.length, 64)));
     if (!/^%PDF/.test(s.trim())) return Promise.resolve(null);
@@ -894,72 +896,79 @@
       }
       function get(v) { return v && typeof v === "object" && "ref" in v ? obj(v.ref) : v; }
       function nums(v) { v = get(v); return Array.isArray(v) ? v.map(function (x) { x = get(x); return typeof x === "string" ? Number(x) : x; }) : null; }
-      var page = pageRef ? get({ ref: pageRef.num }) : null;
-      if (!page) {
-        // No page reference: the first page object with georeferencing.
-        Object.keys(objs).some(function (k) {
-          if (!/\/(VP|LGIDict)\b/.test(objs[k]) || !/\/Type\s*\/Page\b/.test(objs[k])) return false;
-          page = obj(k);
-          return !!page;
+      function readPage(page) {
+        if (!page) return null;
+        var out = [];
+        var vps = get(page.VP);
+        (Array.isArray(vps) ? vps : []).forEach(function (vp) {
+          vp = get(vp);
+          var meas = vp && get(vp.Measure), bbox = vp && nums(vp.BBox);
+          if (!meas || !bbox || bbox.length < 4) return;
+          var g = nums(meas.GPTS), l = nums(meas.LPTS), gcs = get(meas.GCS);
+          if (!g || g.length < 6) return;
+          var x0 = Math.min(bbox[0], bbox[2]), y0 = Math.min(bbox[1], bbox[3]), w = Math.abs(bbox[2] - bbox[0]), h = Math.abs(bbox[3] - bbox[1]);
+          if (!l || l.length !== g.length) {
+            // Without LPTS the points are the Bounds (or unit square) corners.
+            l = nums(meas.Bounds) || [0, 0, 0, 1, 1, 1, 1, 0];
+          }
+          var unit = l.every(function (v) { return v >= -0.5 && v <= 1.5; });
+          var points = [];
+          for (var k = 0; k + 1 < g.length && k + 1 < l.length; k += 2) {
+            points.push({ px: unit ? x0 + l[k] * w : l[k], py: unit ? y0 + l[k + 1] * h : l[k + 1], lat: g[k], lon: g[k + 1] });
+          }
+          if (gcs) gcs = { EPSG: get(gcs.EPSG), WKT: get(gcs.WKT), Type: get(gcs.Type) };
+          out.push({ bbox: [x0, y0, x0 + w, y0 + h], epsg: gcsEpsg(gcs), name: typeof get(vp.Name) === "string" ? get(vp.Name) : "", points: points });
         });
+        if (out.length) {
+          out.sort(function (a, b) { return (b.bbox[2] - b.bbox[0]) * (b.bbox[3] - b.bbox[1]) - (a.bbox[2] - a.bbox[0]) * (a.bbox[3] - a.bbox[1]); });
+          return { source: "ISO 32000", viewports: out };
+        }
+        // OGC best practice (TerraGo / older GDAL): /LGIDict with /Registration
+        // or /CTM in a projection's own coordinates.
+        var lgi = get(page.LGIDict);
+        (Array.isArray(lgi) ? lgi : lgi ? [lgi] : []).forEach(function (d) {
+          d = get(d);
+          var proj = d && get(d.Projection);
+          if (!proj) return;
+          var type = String(get(proj.ProjectionType) || ""), epsg = null;
+          if (/^GEO/i.test(type)) epsg = 4326;
+          else if (/^UT$/i.test(type)) epsg = utmEpsg(Number(get(proj.Zone)), /^S/i.test(String(get(proj.Hemisphere) || "N")));
+          var points = [], reg = get(d.Registration), ctm = nums(d.CTM);
+          if (Array.isArray(reg)) {
+            reg.forEach(function (r) { r = nums(r); if (r && r.length >= 4) points.push({ px: r[0], py: r[1], x: r[2], y: r[3] }); });
+          } else if (ctm && ctm.length === 6) {
+            [[0, 0], [1000, 0], [0, 1000]].forEach(function (p) {
+              var q = apply(ctm, p[0], p[1]);
+              points.push({ px: p[0], py: p[1], x: q[0], y: q[1] });
+            });
+          }
+          var nl = nums(d.Neatline), bb = null;
+          if (nl && nl.length >= 4) {
+            var xs = [], ys = [];
+            for (var k = 0; k + 1 < nl.length; k += 2) { xs.push(nl[k]); ys.push(nl[k + 1]); }
+            bb = [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
+          }
+          if (points.length >= 2) {
+            // Projected coordinates; geographic ones are x = lon, y = lat.
+            out.push({ bbox: bb, epsg: epsg, name: "", projected: true, points: points.map(function (p) { return epsg === 4326 ? { px: p.px, py: p.py, lon: p.x, lat: p.y } : p; }) });
+          }
+        });
+        return out.length ? { source: "OGC", viewports: out } : null;
       }
-      if (!page) return null;
-      var out = [];
-      var vps = get(page.VP);
-      (Array.isArray(vps) ? vps : []).forEach(function (vp) {
-        vp = get(vp);
-        var meas = vp && get(vp.Measure), bbox = vp && nums(vp.BBox);
-        if (!meas || !bbox || bbox.length < 4) return;
-        var g = nums(meas.GPTS), l = nums(meas.LPTS), gcs = get(meas.GCS);
-        if (!g || g.length < 6) return;
-        var x0 = Math.min(bbox[0], bbox[2]), y0 = Math.min(bbox[1], bbox[3]), w = Math.abs(bbox[2] - bbox[0]), h = Math.abs(bbox[3] - bbox[1]);
-        if (!l || l.length !== g.length) {
-          // Without LPTS the points are the Bounds (or unit square) corners.
-          l = nums(meas.Bounds) || [0, 0, 0, 1, 1, 1, 1, 0];
+      if (Array.isArray(pageRef)) {
+        for (var i = 0; i < pageRef.length; i++) {
+          var ref = pageRef[i];
+          var result = ref && readPage(obj(ref.num));
+          if (result) return Object.assign(result, { pageIndex: i });
         }
-        var unit = l.every(function (v) { return v >= -0.5 && v <= 1.5; });
-        var points = [];
-        for (var k = 0; k + 1 < g.length && k + 1 < l.length; k += 2) {
-          points.push({ px: unit ? x0 + l[k] * w : l[k], py: unit ? y0 + l[k + 1] * h : l[k + 1], lat: g[k], lon: g[k + 1] });
-        }
-        if (gcs) gcs = { EPSG: get(gcs.EPSG), WKT: get(gcs.WKT), Type: get(gcs.Type) };
-        out.push({ bbox: [x0, y0, x0 + w, y0 + h], epsg: gcsEpsg(gcs), name: typeof get(vp.Name) === "string" ? get(vp.Name) : "", points: points });
-      });
-      if (out.length) {
-        out.sort(function (a, b) { return (b.bbox[2] - b.bbox[0]) * (b.bbox[3] - b.bbox[1]) - (a.bbox[2] - a.bbox[0]) * (a.bbox[3] - a.bbox[1]); });
-        return { source: "ISO 32000", viewports: out };
+        return null;
       }
-      // OGC best practice (TerraGo / older GDAL): /LGIDict with /Registration
-      // or /CTM in a projection's own coordinates.
-      var lgi = get(page.LGIDict);
-      (Array.isArray(lgi) ? lgi : lgi ? [lgi] : []).forEach(function (d) {
-        d = get(d);
-        var proj = d && get(d.Projection);
-        if (!proj) return;
-        var type = String(get(proj.ProjectionType) || ""), epsg = null;
-        if (/^GEO/i.test(type)) epsg = 4326;
-        else if (/^UT$/i.test(type)) epsg = utmEpsg(Number(get(proj.Zone)), /^S/i.test(String(get(proj.Hemisphere) || "N")));
-        var points = [], reg = get(d.Registration), ctm = nums(d.CTM);
-        if (Array.isArray(reg)) {
-          reg.forEach(function (r) { r = nums(r); if (r && r.length >= 4) points.push({ px: r[0], py: r[1], x: r[2], y: r[3] }); });
-        } else if (ctm && ctm.length === 6) {
-          [[0, 0], [1000, 0], [0, 1000]].forEach(function (p) {
-            var q = apply(ctm, p[0], p[1]);
-            points.push({ px: p[0], py: p[1], x: q[0], y: q[1] });
-          });
-        }
-        var nl = nums(d.Neatline), bb = null;
-        if (nl && nl.length >= 4) {
-          var xs = [], ys = [];
-          for (var k = 0; k + 1 < nl.length; k += 2) { xs.push(nl[k]); ys.push(nl[k + 1]); }
-          bb = [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
-        }
-        if (points.length >= 2) {
-          // Projected coordinates; geographic ones are x = lon, y = lat.
-          out.push({ bbox: bb, epsg: epsg, name: "", projected: true, points: points.map(function (p) { return epsg === 4326 ? { px: p.px, py: p.py, lon: p.x, lat: p.y } : p; }) });
-        }
+      if (pageRef) return readPage(obj(pageRef.num));
+      // With no page reference, use the first page object with georeferencing.
+      var first = Object.keys(objs).find(function (k) {
+        return /\/(VP|LGIDict)\b/.test(objs[k]) && /\/Type\s*\/Page\b/.test(objs[k]);
       });
-      return out.length ? { source: "OGC", viewports: out } : null;
+      return first ? readPage(obj(first)) : null;
     });
   }
 

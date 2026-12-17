@@ -1,0 +1,67 @@
+.terrain-page { padding-block: clamp(28px, 5vw, 64px); }
+.terrain-intro { margin-bottom: 22px; }
+.terrain-intro h1 {
+  margin: 0 0 5px;
+  color: var(--brand-ink);
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.terrain-intro p, #terrain-help { margin: 0; color: var(--muted); }
+.terrain-viewer {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+.terrain-toolbar, .terrain-location, .terrain-actions, .terrain-modes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.terrain-toolbar {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.terrain-location label { color: var(--muted); font-size: .88rem; font-weight: 600; }
+.terrain-toolbar button, .terrain-toolbar select {
+  min-height: 44px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: .88rem;
+  font-weight: 600;
+}
+.terrain-toolbar button:not(:disabled), .terrain-toolbar select:not(:disabled) { cursor: pointer; }
+.terrain-toolbar button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: white; }
+.terrain-toolbar button:disabled, .terrain-toolbar select:disabled { opacity: .6; }
+.terrain-modes { gap: 3px; }
+.terrain-stage { position: relative; background: #dae7e2; }
+#terrain-map { height: clamp(360px, 62vh, 690px); }
+#terrain-status, .terrain-noscript {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 70px);
+  margin: 0;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--brand-ink);
+  font-size: .85rem;
+  pointer-events: none;
+}
+#terrain-help { margin-top: 14px; font-size: .85rem; }
+
+@media (max-width: 480px) {
+  .terrain-toolbar { padding: 9px 10px; }
+  .terrain-location { flex: 1 1 100%; }
+  .terrain-location select { flex: 1; min-width: 0; }
+}

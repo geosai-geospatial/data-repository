@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f5e4b">
+<meta name="description" content="Jelajahi relief Bromo, Rinjani, dan Danau Toba lewat peta medan 3D interaktif GeoSAI.">
+<title>Peta Medan 3D | GeoSAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+<link rel="stylesheet" href="assets/css/terrain.css">
+</head>
+<body data-page="terrain">
+<a class="skip-link" href="#medan">Langsung ke peta</a>
+<header class="site-header" id="site-header"></header>
+
+<main class="container terrain-page" id="medan">
+  <div class="terrain-intro">
+    <h1>Peta Medan 3D</h1>
+    <p>Jelajahi lereng, kawah, dan kaldera Indonesia dari berbagai sudut.</p>
+  </div>
+  <section class="terrain-viewer" aria-label="Penjelajah medan Indonesia">
+    <div class="terrain-toolbar">
+      <div class="terrain-location">
+        <label for="terrain-location">Lokasi</label>
+        <select id="terrain-location" disabled>
+          <option value="bromo">Bromo–Tengger</option>
+          <option value="rinjani">Gunung Rinjani</option>
+          <option value="toba">Danau Toba</option>
+        </select>
+      </div>
+      <div class="terrain-actions">
+        <div class="terrain-modes" role="group" aria-label="Tampilan peta">
+          <button id="terrain-flat" type="button" aria-pressed="false" disabled>2D</button>
+          <button id="terrain-relief" type="button" aria-pressed="true" disabled>3D</button>
+        </div>
+        <button id="terrain-reset" type="button" disabled>Atur ulang</button>
+      </div>
+    </div>
+    <div class="terrain-stage">
+      <div id="terrain-map" role="region" aria-label="Peta interaktif medan Indonesia" aria-describedby="terrain-help"></div>
+      <p id="terrain-status" role="status">Memuat peta medan…</p>
+      <noscript><p class="terrain-noscript">Aktifkan JavaScript untuk membuka peta medan.</p></noscript>
+    </div>
+  </section>
+  <p id="terrain-help">Geser untuk menjelajah. Di komputer, tarik dengan tombol kanan untuk memutar dan memiringkan peta. Di HP, putar atau geser dua jari ke atas atau ke bawah.</p>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="assets/js/config.js" defer></script>
+<script src="assets/js/app.js" defer></script>
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js" defer></script>
+<script src="assets/js/terrain.js" defer></script>
+</body>
+</html>

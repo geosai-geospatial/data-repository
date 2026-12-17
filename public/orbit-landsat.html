@@ -48,6 +48,8 @@
   .legend{display:flex;gap:12px 20px;flex-wrap:wrap;color:var(--muted);margin:13px 0;font-size:12px}
   .legend span{display:flex;align-items:center;gap:7px}
   .key{display:inline-block;width:18px;border-top:2px solid var(--gold)}
+  .legend [hidden]{display:none}
+  .sun-key{height:9px;border:1px solid #718da9;border-radius:3px;background:linear-gradient(90deg,#69ac9d 50%,#1a2c4b 50%)}
   .track{border-color:var(--mint)}.grid{border-color:var(--cyan);border-top-style:dashed}.orbit{border-color:var(--gold)}
   footer{display:flex;gap:8px 14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:14px}
   a{color:var(--cyan);text-underline-offset:3px}
@@ -65,7 +67,7 @@
     <div class="viewer">
       <div class="topline"><span class="overline">Sudut pandang dari antariksa</span><button id="reset" type="button">Kembalikan tampilan</button></div>
       <div class="stage">
-        <canvas id="scene" tabindex="0" aria-label="Globe WGS 84 yang menampilkan orbit dan lintasan permukaan Landsat 9. Seret globe atau gunakan tombol panah untuk mengubah sudut pandang."></canvas>
+        <canvas id="scene" tabindex="0" aria-label="Globe WGS 84 yang menampilkan orbit, lintasan permukaan Landsat 9, dan batas siang–malam. Seret globe atau gunakan tombol panah untuk mengubah sudut pandang."></canvas>
         <div class="hint">Seret globe atau gunakan tombol panah</div>
       </div>
       <div class="controls">
@@ -80,6 +82,7 @@
           <label><input type="checkbox" id="spin" checked disabled> Rotasi Bumi</label>
           <label><input type="checkbox" id="grid" checked> Kisi koordinat</label>
           <label><input type="checkbox" id="track" checked> Lintasan permukaan</label>
+          <label><input type="checkbox" id="day-night" checked> Siang/malam</label>
         </div>
       </div>
     </div>
@@ -90,7 +93,8 @@
           <div><dt>Lintang</dt><dd id="latitude">—</dd></div>
           <div><dt>Bujur</dt><dd id="longitude">—</dd></div>
         </dl>
-        <p class="note">Koordinat geodetik dalam derajat desimal. Garis hijau menunjukkan jejak satelit di permukaan Bumi.</p>
+        <dl class="rows"><div><dt>Cahaya di permukaan</dt><dd id="ground-light">—</dd></div></dl>
+        <p class="note">Garis hijau menunjukkan jejak satelit. Status siang atau malam berlaku untuk permukaan tepat di bawah satelit. Pilih mode Simulasi untuk melihat rotasi Bumi lebih cepat.</p>
       </section>
       <section>
         <h2>Orbit Landsat 9</h2>
@@ -117,9 +121,9 @@
     </aside>
   </div>
   <div class="legend" aria-label="Legenda">
-    <span><i class="key orbit"></i>Jalur orbit</span><span><i class="key track"></i>Lintasan permukaan · satu putaran terakhir</span><span><i class="key grid"></i>Kisi setiap 15°</span>
+    <span><i class="key orbit"></i>Jalur orbit</span><span><i class="key track"></i>Lintasan permukaan · satu putaran terakhir</span><span><i class="key grid"></i>Kisi setiap 15°</span><span id="sun-legend"><i class="key sun-key"></i>Siang (terang) / malam (gelap)</span>
   </div>
-  <footer><a href="./">Kembali ke GeoSAI</a><a href="https://www.tiktok.com/@geosai.geospatial?_r=1&amp;_t=ZS-9CIiXD07O1F">TikTok @geosai.geospatial</a><a href="https://epsg.io/4326">Definisi EPSG:4326</a><a href="https://www.usgs.gov/landsat-missions/landsat-9">Landsat 9 (USGS)</a><a href="https://www.naturalearthdata.com/">Data peta Natural Earth</a></footer>
+  <footer><a href="./">Kembali ke GeoSAI</a><a href="https://www.tiktok.com/@geosai.geospatial?_r=1&amp;_t=ZS-9CIiXD07O1F">TikTok @geosai.geospatial</a><a href="https://epsg.io/4326">Definisi EPSG:4326</a><a href="https://www.usgs.gov/landsat-missions/landsat-9">Landsat 9 (USGS)</a><a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">Posisi Matahari (NOAA)</a><a href="https://www.naturalearthdata.com/">Data peta Natural Earth</a></footer>
 </main>
 <script>
 'use strict';
@@ -184,6 +188,8 @@ const rotationHistory = [{time:0, angle:0, rate:earthRotation}];
 let viewAngle = 0;
 let width, height, cx, cy, radius, dpr, east, north, front, surfaceFront, surfaceNorth, heightScale;
 let globeDirty = true;
+let sunFrame;
+let liveSun;
 const dot = (a,b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 const wrap = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -200,6 +206,46 @@ function surfacePoint(lat, lon) {
     n * Math.cos(lat) * Math.sin(lon),
     n * (1 - eccentricitySquared) * sinLat
   ];
+}
+
+// NOAA's fractional-year approximation gives the subsolar point in UTC.
+function solarDirection(date) {
+  const year = date.getUTCFullYear();
+  const start = Date.UTC(year, 0, 1);
+  const days = (Date.UTC(year + 1, 0, 1) - start) / 86400000;
+  const fraction = (date.getTime() - start) / 86400000;
+  const gamma = tau * (fraction - .5) / days;
+  const c1 = Math.cos(gamma), s1 = Math.sin(gamma);
+  const c2 = Math.cos(2 * gamma), s2 = Math.sin(2 * gamma);
+  const equation = 229.18 * (.000075 + .001868*c1 - .032077*s1 - .014615*c2 - .040849*s2);
+  const lat = .006918 - .399912*c1 + .070257*s1 - .006758*c2 + .000907*s2
+    - .002697*Math.cos(3*gamma) + .00148*Math.sin(3*gamma);
+  const lon = (180 - ((fraction % 1)*1440 + equation)/4) * radians;
+  return [Math.cos(lat)*Math.cos(lon), Math.cos(lat)*Math.sin(lon), Math.sin(lat)];
+}
+
+// Start at 00:00 UTC so the initial simulation view shows both hemispheres.
+const demoDate = new Date();
+demoDate.setUTCHours(0, 0, 0, 0);
+const demoSun = solarDirection(demoDate);
+function sunDirectionAt(time, angle) {
+  if (!live) {
+    const [x, y, z] = demoSun;
+    return [x*Math.cos(angle) + y*Math.sin(angle), y*Math.cos(angle) - x*Math.sin(angle), z];
+  }
+  const minute = Math.floor(time / 60000);
+  if (minute !== sunFrame) {
+    sunFrame = minute;
+    liveSun = solarDirection(new Date(minute * 60000));
+    globeDirty = true;
+  }
+  return liveSun;
+}
+
+function isDaylight(ground, sun) {
+  const normal = [Math.cos(ground.lat)*Math.cos(ground.lon),
+    Math.cos(ground.lat)*Math.sin(ground.lon), Math.sin(ground.lat)];
+  return dot(normal, sun) >= 0;
 }
 
 function earthAngleAt(time) {
@@ -296,7 +342,7 @@ const stars = Array.from({length:150}, (_,i) => {
   return [fraction(i*.61932+.12),fraction(i*i*.27471+.31),.35+fraction(i*.892)*.65];
 });
 
-function renderGlobe() {
+function renderGlobe(sun) {
   // Inverse orthographic projection. Cast each pixel onto the exact WGS 84 ellipsoid.
   // When the globe is moving, keep reprojection responsive on phones.
   const size = Math.min(running && $('spin').checked ? 450 : 800, Math.ceil(radius * 2 * dpr));
@@ -304,6 +350,8 @@ function renderGlobe() {
   const pixels = globeCtx.createImageData(size, size);
   const output = pixels.data;
   const {width:tw,height:th} = texture;
+  // In normalized ellipsoid coordinates the outward normal is proportional to (x, y, z/b).
+  const [sunX, sunY, sunZ] = sun ? [sun[0], sun[1], sun[2]/polarRatio] : [0, 0, 0];
   for (let y = 0; y < size; y++) {
     const v = (1 - 2*(y+.5)/size) / heightScale;
     for (let x = 0; x < size; x++) {
@@ -319,9 +367,12 @@ function renderGlobe() {
       const tx = clamp(Math.floor((lon/tau+.5)*tw),0,tw-1);
       const ty = clamp(Math.floor((.5-lat/Math.PI)*th),0,th-1);
       const land = mask[(ty*tw+tx)*4+3]/255;
-      const light = .63 + .37*Math.max(0, -.35*u+.36*v+.86*w);
+      const incidence = gx*sunX + gy*sunY + gz*sunZ;
+      const lit = sun ? clamp(.5 + incidence*70, 0, 1) : 1;
+      const light = sun ? .30 + lit*(.40 + .30*Math.max(0, incidence)) :
+        .63 + .37*Math.max(0, -.35*u+.36*v+.86*w);
       const ice = clamp((Math.abs(lat)/radians-67)/16,0,1)*land;
-      const rim = (1-w)**3;
+      const rim = (1-w)**3 * (.35 + .65*lit);
       const i = (y*size+x)*4;
       output[i] = (25+61*land+119*ice)*light + 18*rim;
       output[i+1] = (62+90*land+59*ice)*light + 36*rim;
@@ -342,8 +393,8 @@ function drawStars() {
   }
 }
 
-function drawGlobe() {
-  if (globeDirty) renderGlobe();
+function drawGlobe(sun) {
+  if (globeDirty) renderGlobe(sun);
   const glow = ctx.createRadialGradient(cx,cy,radius*.95,cx,cy,radius*1.18);
   glow.addColorStop(0,'#0000');
   glow.addColorStop(.27,'#5fbafa36');
@@ -497,7 +548,7 @@ function startLiveOrbit() {
   setInterval(refreshOrbit, refreshMs);
 }
 
-function updateReadouts(ground, point, time) {
+function updateReadouts(ground, point, time, sun) {
   const coordinate = (value,positive,negative) =>
     `${coordinateFormat.format(Math.abs(value/radians))}° ${value < 0 ? negative : positive}`;
   const show = (id, value) => {
@@ -507,6 +558,7 @@ function updateReadouts(ground, point, time) {
   const orbit = live && freshOrbit(liveOrbit) ? liveOrbit : null;
   show('latitude', ground ? coordinate(ground.lat,'LU','LS') : '—');
   show('longitude', ground ? coordinate(ground.lon,'BT','BB') : '—');
+  show('ground-light', ground ? (isDaylight(ground, sun) ? 'Siang' : 'Malam') : '—');
   const altitude = ground && Math.hypot(...point.map((value, i) => value - ground.point[i])) * equatorialKm;
   show('altitude', live ? (ground ? `${Math.round(altitude)} km` : '—') : '705 km');
   show('inclination', live ? (orbit ? `${coordinateFormat.format(orbit.record.inclo / radians)}°` : '—') : '98,2°');
@@ -546,18 +598,20 @@ function draw() {
   drawStars();
   const phase = startingPhase + (elapsed % period)*tau/period;
   const time = running ? Date.now() : pausedAt;
+  const sun = sunDirectionAt(time, angle);
+  const globeSun = $('day-night').checked ? sun : null;
   const point = live
     ? (freshOrbit(liveOrbit) && propagatedPoint(liveOrbit, time))
     : orbitPoint(phase, elapsed);
   if (!point) {
-    drawGlobe();
+    drawGlobe(globeSun);
     updateReadouts();
     return;
   }
   const liveGeometry = live ? sampleLivePaths(time) : null;
   const orbit = liveGeometry?.ring ?? Array.from({length:541},(_,i)=>orbitPoint(i*tau/540,elapsed));
   path(orbit,()=>true,'#ffd29042',1,[4,5]);
-  drawGlobe();
+  drawGlobe(globeSun);
   path(orbit,orbitalVisible,'#ffd290d4',1.4);
   const ground = subSatellite(point);
   if ($('track').checked) {
@@ -570,7 +624,7 @@ function draw() {
     if (surfaceVisible(ground.point)) drawMarker(ground.point,'#a7facf',3.5);
   }
   drawSatellite(point,ground.point);
-  updateReadouts(ground,point,time);
+  updateReadouts(ground,point,time,sun);
 }
 
 function resize() {
@@ -631,6 +685,11 @@ $('mode').addEventListener('change', event => {
   draw();
 });
 $('reset').addEventListener('click',() => {centerView();draw();});
+$('day-night').addEventListener('change',event => {
+  $('sun-legend').hidden = !event.target.checked;
+  globeDirty = true;
+  draw();
+});
 for (const id of ['grid','track']) $(id).addEventListener('change',draw);
 
 function rotate(lonDelta,latDelta) {

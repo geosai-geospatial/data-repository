@@ -7,6 +7,7 @@
   var ICONS = {
     telegram: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 15.27 9.6 19.3c.39 0 .56-.17.76-.37l1.83-1.75 3.79 2.78c.7.38 1.19.18 1.38-.64l2.5-11.75c.23-1.04-.37-1.45-1.05-1.2L3.1 11.1c-1 .39-.98.95-.17 1.2l3.76 1.17 8.73-5.5c.41-.27.79-.12.48.15"/></svg>',
     discord: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37A19.8 19.8 0 0 0 15.4 2.85a13.9 13.9 0 0 0-.63 1.29 18.4 18.4 0 0 0-5.53 0 12.6 12.6 0 0 0-.64-1.29 19.7 19.7 0 0 0-4.93 1.53C.53 9.05-.32 13.6.1 18.1a19.9 19.9 0 0 0 6.04 3.05c.49-.67.92-1.37 1.3-2.11a12.9 12.9 0 0 1-2.04-.98l.5-.39a14.2 14.2 0 0 0 12.2 0l.5.39c-.65.39-1.33.71-2.05.98.38.74.81 1.45 1.3 2.11a19.8 19.8 0 0 0 6.05-3.05c.5-5.22-.84-9.73-3.55-13.73ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.95-2.42 2.16-2.42s2.18 1.1 2.16 2.42c0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.19 0-2.16-1.08-2.16-2.42 0-1.33.95-2.42 2.16-2.42 1.2 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>',
+    tiktok: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v12a4 4 0 1 1-4-4m4-8a5 5 0 0 0 5 5"/></svg>',
     check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
     arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     calendar: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
@@ -76,6 +77,7 @@
       '<div class="nav-tools-panel" id="nav-tools-panel" hidden>' +
       tools.map(function (tool) { return link(tool[1], tool[2], page === tool[0]); }).join("") +
       "</div></div>" +
+      link("orbit-landsat.html", "Orbit Landsat 9", page === "orbit-landsat") +
       link("contact.html", "Kontak", page === "contact") +
       (page === "admin" ? "" : '<a class="nav-cta" href="contact.html" data-service="">Konsultasi</a>') +
       "</nav></div>";
@@ -582,6 +584,7 @@
     }
 
     var cards = [];
+    if (c.tiktok) cards.push({ cls: "btn-primary", bg: "#161823", icon: ICONS.tiktok, title: "TikTok", label: c.tiktokLabel, text: "Tonton video singkat tentang peta, satelit, dan data geospasial.", href: c.tiktok, cta: "Buka TikTok" });
     if (c.telegram) cards.push({ cls: "btn-telegram", bg: "#229ed9", icon: ICONS.telegram, title: "Telegram", label: c.telegramLabel, text: "Bertanya, minta sampel, dan memesan data lewat chat.", href: c.telegram, cta: "Chat via Telegram" });
     if (c.discord) cards.push({ cls: "btn-discord", bg: "#5865f2", icon: ICONS.discord, title: "Discord", label: c.discordLabel, text: "Gabung komunitas untuk info rilis dataset baru dan diskusi teknis.", href: c.discord, cta: "Gabung Discord" });
     var soon = { Telegram: ICONS.telegram, Discord: ICONS.discord };

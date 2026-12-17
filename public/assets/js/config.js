@@ -11,6 +11,8 @@ window.SITE = {
     telegramLabel: "",
     discord: "",
     discordLabel: "",
+    tiktok: "https://www.tiktok.com/@geosai.geospatial",
+    tiktokLabel: "@geosai.geospatial",
     // Channels shown as "segera hadir" (coming soon). Remove a name once its link is set above.
     comingSoon: ["Telegram", "Discord"],
   },

@@ -51,25 +51,87 @@
   }
 
   // ---------- Shared layout ----------
+  function renderNavigation(header, page, logo) {
+    var tools = [
+      ["mapmaker", "buat-peta.html", "Buat Peta"],
+      ["converter", "konversi-data.html", "Konversi Data"],
+      ["viewer", "lihat-geotiff.html", "Lihat GeoTIFF"],
+      ["pdfmap", "ekstrak-pdf.html", "Ekstrak Peta PDF"],
+      ["analysis", "analisis-spasial.html", "Analisis Spasial"],
+    ];
+    function link(href, label, current) {
+      return '<a href="' + href + '"' + (current ? ' aria-current="page"' : "") + ">" + label + "</a>";
+    }
+    var toolsActive = tools.some(function (tool) { return page === tool[0]; });
+    var menuIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+    header.innerHTML =
+      '<div class="container">' +
+      '<a class="logo" href="index.html" aria-label="' + esc(SITE.name) + '">' + logo + '<span>' + esc(SITE.name) + "</span></a>" +
+      '<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="main-nav">' + menuIcon + 'Menu</button>' +
+      '<nav id="main-nav" class="nav" aria-label="Navigasi utama">' +
+      link("services.html", "Layanan", page === "services") +
+      link("index.html#katalog", "Data", page === "home" || page === "dataset") +
+      '<div class="nav-tools"><button type="button" class="nav-tools-toggle' + (toolsActive ? ' active' : '') +
+      '" aria-expanded="false" aria-controls="nav-tools-panel">Alat GIS' + ICONS.chevron + '</button>' +
+      '<div class="nav-tools-panel" id="nav-tools-panel" hidden>' +
+      tools.map(function (tool) { return link(tool[1], tool[2], page === tool[0]); }).join("") +
+      "</div></div>" +
+      link("contact.html", "Kontak", page === "contact") +
+      (page === "admin" ? "" : '<a class="nav-cta" href="contact.html" data-service="">Konsultasi</a>') +
+      "</nav></div>";
+
+    var menuButton = header.querySelector(".nav-toggle");
+    var nav = header.querySelector(".nav");
+    var toolsGroup = header.querySelector(".nav-tools");
+    var toolsButton = header.querySelector(".nav-tools-toggle");
+    var toolsPanel = header.querySelector(".nav-tools-panel");
+    var mobile = window.matchMedia("(max-width: 680px)");
+
+    function expanded(button) {
+      return button.getAttribute("aria-expanded") === "true";
+    }
+    function setTools(open) {
+      toolsButton.setAttribute("aria-expanded", String(open));
+      toolsPanel.hidden = !open;
+    }
+    function setMenu(open) {
+      menuButton.setAttribute("aria-expanded", String(open));
+      if (!open) setTools(false);
+    }
+    menuButton.addEventListener("click", function () { setMenu(!expanded(menuButton)); });
+    toolsButton.addEventListener("click", function () { setTools(!expanded(toolsButton)); });
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest("a")) setMenu(false);
+    });
+    document.addEventListener("click", function (event) {
+      if (!header.contains(event.target)) setMenu(false);
+      else if (!toolsGroup.contains(event.target)) setTools(false);
+    });
+    header.addEventListener("focusout", function (event) {
+      if (!event.relatedTarget) return;
+      if (!header.contains(event.relatedTarget)) setMenu(false);
+      else if (!toolsGroup.contains(event.relatedTarget)) setTools(false);
+    });
+    header.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      if (expanded(toolsButton)) {
+        setTools(false);
+        toolsButton.focus();
+      } else if (expanded(menuButton)) {
+        setMenu(false);
+        menuButton.focus();
+      } else {
+        return;
+      }
+      event.preventDefault();
+    });
+    mobile.addEventListener("change", function () { setMenu(false); });
+  }
+
   function renderLayout(page) {
     var logo = '<span class="logo-mark"><img src="assets/img/logo-geosai.webp" alt="" width="708" height="1536"></span>';
     var header = document.getElementById("site-header");
-    if (header) {
-      header.innerHTML =
-        '<div class="container">' +
-        '<a class="logo" href="index.html" aria-label="' + esc(SITE.name) + '">' + logo + '<span class="name">' + esc(SITE.name) + "</span></a>" +
-        '<nav class="nav" aria-label="Navigasi utama">' +
-        '<a href="services.html"' + (page === "services" ? ' class="active"' : "") + ">Layanan</a>" +
-        '<a href="index.html#katalog"' + (page === "home" || page === "dataset" ? ' class="active"' : "") + ">Data</a>" +
-        '<a href="buat-peta.html"' + (page === "mapmaker" ? ' class="active"' : "") + ">Buat Peta</a>" +
-        '<a href="konversi-data.html"' + (page === "converter" ? ' class="active"' : "") + ">Konversi</a>" +
-        '<a href="lihat-geotiff.html"' + (page === "viewer" ? ' class="active"' : "") + ">GeoTIFF</a>" +
-        '<a href="ekstrak-pdf.html"' + (page === "pdfmap" ? ' class="active"' : "") + ">PDF Peta</a>" +
-        '<a href="analisis-spasial.html"' + (page === "analysis" ? ' class="active"' : "") + ">Analisis</a>" +
-        '<a href="contact.html"' + (page === "contact" ? ' class="active"' : "") + ">Kontak</a>" +
-        (page === "admin" ? "" : '<a class="nav-cta" href="contact.html" data-service="">Konsultasi</a>') +
-        "</nav></div>";
-    }
+    if (header) renderNavigation(header, page, logo);
     var footer = document.getElementById("site-footer");
     if (footer) {
       footer.innerHTML =

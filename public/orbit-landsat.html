@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090e19">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Simulasi interaktif orbit Landsat 9, rotasi Bumi, dan lintasan satelit pada elipsoid WGS 84 (EPSG:4326).">
-<title>Simulasi Orbit Landsat 9 dan Rotasi Bumi | GeoSAI</title>
+<meta name="description" content="Perkiraan posisi Landsat 9 saat ini dan simulasi lintasan satelit pada globe WGS 84.">
+<title>Orbit Landsat 9 | GeoSAI</title>
 <style>
   :root{color-scheme:dark;--bg:#090e19;--panel:#0d1523;--border:#263347;--ink:#f3f6ff;--muted:#a6b4ca;--cyan:#94e7ff;--gold:#ffd290;--mint:#86edb8;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
   *{box-sizing:border-box}
@@ -16,8 +16,6 @@
   .eyebrow,.overline,dt,.layer label{font:600 11px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
   .eyebrow{color:var(--cyan);margin:0 0 9px}
   h1{font-size:clamp(34px,5vw,66px);font-weight:650;letter-spacing:-.06em;line-height:1.03;margin:0}
-  .tag{white-space:nowrap;padding:7px 11px;border:1px solid var(--border);border-radius:5px;font:11px var(--mono);color:var(--muted)}
-  .tag b{color:var(--mint);margin-right:6px}
   .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(252px,304px);gap:16px}
   .viewer,aside{overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--panel)}
   .topline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border)}
@@ -44,6 +42,7 @@
   .position div{background:#111d2f;border:1px solid #26364c;border-radius:7px;padding:8px 9px}
   .position dd{color:var(--cyan);font:600 clamp(14px,2vw,19px)/1.4 var(--mono);margin:4px 0 0;white-space:nowrap}
   .rows div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px}
+  .rows div[hidden]{display:none}
   .rows dd{margin:0;font:12px var(--mono);text-align:right;white-space:nowrap}
   p.note{font-size:12px;line-height:1.5;color:var(--muted);margin:12px 0 0}
   .legend{display:flex;gap:12px 20px;flex-wrap:wrap;color:var(--muted);margin:13px 0;font-size:12px}
@@ -53,29 +52,32 @@
   footer{display:flex;gap:8px 14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:14px}
   a{color:var(--cyan);text-underline-offset:3px}
   @media(max-width:765px){.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr}section+section{border-top:0}section:nth-child(3){grid-column:1/-1;border-top:1px solid var(--border)}}
-  @media(max-width:490px){main{padding:15px}.tag{display:none}.controls{gap:10px}.layer{margin-left:0}section{padding:13px}.rows dd{font-size:11px}.position{grid-template-columns:1fr}canvas{height:340px}}
+  @media(max-width:490px){main{padding:15px}.controls{gap:10px}.layer{margin-left:0}section{padding:13px}.rows dd{font-size:11px}.position{grid-template-columns:1fr}canvas{height:340px}}
 </style>
+<script defer src="https://cdn.jsdelivr.net/npm/satellite.js@6.0.1/dist/satellite.min.js" integrity="sha384-ks/q8WwP74/nmNCaw/3Kj9Iv2xK5DsfHUJx18wEND2nHyRN7wjPfXjJF1Ejyj1lH" crossorigin="anonymous"></script>
 </head>
 <body>
 <main>
   <header>
-    <div><p class="eyebrow">WGS 84 / EPSG:4326</p><h1>Simulasi Orbit Landsat 9</h1></div>
-    <span class="tag"><b>●</b> Simulasi interaktif</span>
+    <div><p class="eyebrow">WGS 84 / EPSG:4326</p><h1>Orbit Landsat 9</h1></div>
   </header>
   <div class="layout">
     <div class="viewer">
       <div class="topline"><span class="overline">Sudut pandang dari antariksa</span><button id="reset" type="button">Kembalikan tampilan</button></div>
       <div class="stage">
-        <canvas id="scene" tabindex="0" aria-label="Globe WGS 84 yang menampilkan simulasi orbit dan lintasan permukaan Landsat 9. Seret globe atau gunakan tombol panah untuk mengubah sudut pandang."></canvas>
+        <canvas id="scene" tabindex="0" aria-label="Globe WGS 84 yang menampilkan orbit dan lintasan permukaan Landsat 9. Seret globe atau gunakan tombol panah untuk mengubah sudut pandang."></canvas>
         <div class="hint">Seret globe atau gunakan tombol panah</div>
       </div>
       <div class="controls">
+        <label class="rate">Mode
+          <select id="mode"><option value="live">Waktu nyata</option><option value="demo">Simulasi</option></select>
+        </label>
         <button id="play" type="button">Jeda</button>
         <label class="rate">Kecepatan
-          <select id="speed"><option value="1">1×</option><option value="60">60×</option><option value="240" selected>240×</option><option value="600">600×</option></select>
+          <select id="speed" disabled><option value="1">1×</option><option value="60">60×</option><option value="240" selected>240×</option><option value="600">600×</option></select>
         </label>
         <div class="layer">
-          <label><input type="checkbox" id="spin" checked> Rotasi Bumi</label>
+          <label><input type="checkbox" id="spin" checked disabled> Rotasi Bumi</label>
           <label><input type="checkbox" id="grid" checked> Kisi koordinat</label>
           <label><input type="checkbox" id="track" checked> Lintasan permukaan</label>
         </div>
@@ -93,12 +95,14 @@
       <section>
         <h2>Orbit Landsat 9</h2>
         <dl class="rows">
-          <div><dt>Ketinggian</dt><dd>705 km</dd></div>
-          <div><dt>Inklinasi</dt><dd>98,2°</dd></div>
-          <div><dt>Periode orbit</dt><dd>99 menit</dd></div>
-          <div><dt>Waktu simulasi</dt><dd id="clock">00:00:00</dd></div>
+          <div><dt>Ketinggian</dt><dd id="altitude">—</dd></div>
+          <div><dt>Inklinasi</dt><dd id="inclination">—</dd></div>
+          <div><dt>Periode orbit</dt><dd id="period">—</dd></div>
+          <div><dt id="clock-label">Waktu posisi (UTC)</dt><dd id="clock">—</dd></div>
+          <div id="epoch-row"><dt>Epoch data orbit (UTC)</dt><dd id="epoch">—</dd></div>
         </dl>
-        <p class="note">Model ini menggunakan orbit melingkar, ketinggian nominal, dan posisi awal ilustratif. Lintasan permukaan mengikuti rotasi Bumi. Ikon satelit diperbesar.</p>
+        <p class="note" id="orbit-status" role="status">Memuat data orbit Landsat 9…</p>
+        <p class="note">Posisi waktu nyata adalah perkiraan SGP4 dari elemen orbit <a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=49260&amp;FORMAT=TLE">CelesTrak</a>. Ikon satelit diperbesar.</p>
       </section>
       <section>
         <h2>Elipsoid WGS 84</h2>
@@ -164,6 +168,18 @@ const view = {...home};
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let running = !reducedMotion;
 let elapsed = 0;
+let live = true;
+let pausedAt = Date.now();
+let liveOrbit;
+let livePaths;
+let fetchingOrbit = false;
+let initializingOrbit = true;
+const orbitUrl = 'https://celestrak.org/NORAD/elements/gp.php?CATNR=49260&FORMAT=TLE';
+const orbitCacheKey = 'geosai-landsat9-tle';
+const refreshMs = 2 * 60 * 60 * 1000;
+const maxEpochAge = 7 * 24 * 60 * 60 * 1000;
+// CelesTrak snapshot, 17 December 2026. Used only while its epoch is recent.
+const bundledTle = ["1 49260U 21088A   26351.20141123  .00000148  00000+0  42977-4 0  9996","2 49260  98.2091  58.9588 0001142 102.8839 257.2487 14.57112708277652"];
 const rotationHistory = [{time:0, angle:0, rate:earthRotation}];
 let viewAngle = 0;
 let width, height, cx, cy, radius, dpr, east, north, front, surfaceFront, surfaceNorth, heightScale;
@@ -214,7 +230,7 @@ function subSatellite([x, y, z]) {
   return {lat, lon, point:surfacePoint(lat, lon)};
 }
 
-function updateView(angle = earthAngleAt(elapsed)) {
+function updateView(angle = live ? 0 : earthAngleAt(elapsed)) {
   viewAngle = angle;
   const c = Math.cos(view.lat), s = Math.sin(view.lat);
   // Convert the fixed camera's longitude into the rotating Earth frame.
@@ -401,38 +417,160 @@ function drawSatellite(point, ground) {
 
 const coordinateFormat = new Intl.NumberFormat('id-ID', {minimumFractionDigits:2, maximumFractionDigits:2});
 
-function updateReadouts(ground) {
+const utcFormat = new Intl.DateTimeFormat('id-ID', {
+  timeZone:'UTC', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit',
+  second:'2-digit', hourCycle:'h23'
+});
+
+function readOrbit(lines, source) {
+  if (!Array.isArray(lines) || lines.length !== 2 ||
+      !lines.every((line, i) => typeof line === 'string' && line.length >= 69 && line.startsWith(`${i + 1} 49260`))) return;
+  const record = window.satellite.twoline2satrec(...lines);
+  const epoch = (record.jdsatepoch - 2440587.5) * 86400000;
+  const seconds = tau / record.no * 60;
+  if (record.error || !Number.isFinite(epoch) || !(seconds > 0 && seconds < 24 * 3600)) return;
+  return {record, epoch, seconds, source};
+}
+
+function freshOrbit(orbit, now = Date.now()) {
+  return orbit && Math.abs(now - orbit.epoch) <= maxEpochAge;
+}
+
+function propagatedPoint(orbit, time, angle = window.satellite.gstime(new Date(time))) {
+  const position = window.satellite.propagate(orbit.record, new Date(time))?.position;
+  if (!position || ![position.x, position.y, position.z].every(Number.isFinite)) return;
+  const {x, y, z} = window.satellite.eciToEcf(position, angle);
+  return [x / equatorialKm, y / equatorialKm, z / equatorialKm];
+}
+
+function centerView() {
+  const point = live && freshOrbit(liveOrbit) && propagatedPoint(liveOrbit, running ? Date.now() : pausedAt);
+  const {lon, lat} = point ? subSatellite(point) : home;
+  Object.assign(view, {lon, lat});
+  updateView();
+}
+
+function selectOrbit(orbit) {
+  if (!freshOrbit(orbit) || (liveOrbit && liveOrbit.epoch > orbit.epoch)) return;
+  const firstFix = !liveOrbit;
+  liveOrbit = orbit;
+  livePaths = undefined;
+  if (live && firstFix) centerView();
+  draw();
+}
+
+async function refreshOrbit() {
+  if (fetchingOrbit || !window.satellite) return;
+  fetchingOrbit = true;
+  try {
+    const response = await fetch(orbitUrl, {signal:AbortSignal.timeout(10000)});
+    if (!response.ok) return;
+    const lines = (await response.text()).split(/\r?\n/).filter(line => /^[12] /.test(line));
+    const orbit = readOrbit(lines, 'CelesTrak');
+    if (!freshOrbit(orbit)) return;
+    selectOrbit(orbit);
+    try {
+      localStorage.setItem(orbitCacheKey, JSON.stringify({lines, fetched:Date.now()}));
+    } catch { /* Storage can be disabled. */ }
+  } catch { /* Keep the last usable orbit if the network is unavailable. */ }
+  finally {
+    fetchingOrbit = false;
+    draw();
+  }
+}
+
+function startLiveOrbit() {
+  initializingOrbit = false;
+  if (!window.satellite) {
+    draw();
+    return;
+  }
+  let cached;
+  try {
+    cached = JSON.parse(localStorage.getItem(orbitCacheKey));
+  } catch { /* Storage can be disabled or contain invalid JSON. */ }
+  const cachedOrbit = readOrbit(cached?.lines, 'CelesTrak · tersimpan');
+  selectOrbit(cachedOrbit);
+  if (!liveOrbit) selectOrbit(readOrbit(bundledTle, 'CelesTrak · salinan bawaan'));
+  const cacheAge = Date.now() - cached?.fetched;
+  if (!freshOrbit(cachedOrbit) || !(cacheAge >= 0 && cacheAge < refreshMs)) refreshOrbit();
+  setInterval(refreshOrbit, refreshMs);
+}
+
+function updateReadouts(ground, point, time) {
   const coordinate = (value,positive,negative) =>
     `${coordinateFormat.format(Math.abs(value/radians))}° ${value < 0 ? negative : positive}`;
-  $('latitude').textContent = coordinate(ground.lat,'LU','LS');
-  $('longitude').textContent = coordinate(ground.lon,'BT','BB');
+  const show = (id, value) => {
+    const element = $(id);
+    if (element.textContent !== value) element.textContent = value;
+  };
+  const orbit = live && freshOrbit(liveOrbit) ? liveOrbit : null;
+  show('latitude', ground ? coordinate(ground.lat,'LU','LS') : '—');
+  show('longitude', ground ? coordinate(ground.lon,'BT','BB') : '—');
+  const altitude = ground && Math.hypot(...point.map((value, i) => value - ground.point[i])) * equatorialKm;
+  show('altitude', live ? (ground ? `${Math.round(altitude)} km` : '—') : '705 km');
+  show('inclination', live ? (orbit ? `${coordinateFormat.format(orbit.record.inclo / radians)}°` : '—') : '98,2°');
+  show('period', live ? (orbit ? `${coordinateFormat.format(orbit.seconds / 60)} menit` : '—') : '99 menit');
+  show('epoch', orbit ? utcFormat.format(orbit.epoch) : '—');
   const seconds = Math.floor(elapsed);
-  $('clock').textContent = [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
+  const demoClock = [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
     .map(value => String(value).padStart(2,'0')).join(':');
+  show('clock', live ? (ground ? utcFormat.format(time) : '—') : demoClock);
+  let status = 'Simulasi memakai orbit melingkar dengan posisi awal ilustratif.';
+  if (live) {
+    status = point ? `Perkiraan posisi · ${orbit.source}${running ? '' : ' · dijeda'}` :
+      fetchingOrbit || initializingOrbit ? 'Memuat data orbit Landsat 9…' :
+      'Posisi saat ini belum tersedia. Coba muat ulang halaman atau pilih Simulasi.';
+  }
+  show('orbit-status', status);
+}
+
+function sampleLivePaths(time) {
+  const frame = Math.floor(time / 10000) * 10000;
+  if (livePaths?.frame === frame) return livePaths;
+  const angle = window.satellite.gstime(new Date(frame));
+  const span = liveOrbit.seconds * 1000;
+  const ring = Array.from({length:241}, (_,i) =>
+    propagatedPoint(liveOrbit, frame + span * i / 240, angle)).filter(Boolean);
+  const trail = Array.from({length:240}, (_,i) =>
+    propagatedPoint(liveOrbit, frame - span * (240 - i) / 240))
+    .filter(Boolean).map(point => subSatellite(point).point);
+  livePaths = {frame, ring, trail};
+  return livePaths;
 }
 
 function draw() {
-  const angle = earthAngleAt(elapsed);
+  const angle = live ? 0 : earthAngleAt(elapsed);
   if (angle !== viewAngle) updateView(angle);
   ctx.clearRect(0,0,width,height);
   drawStars();
   const phase = startingPhase + (elapsed % period)*tau/period;
-  const orbit = Array.from({length:541},(_,i)=>orbitPoint(i*tau/540,elapsed));
+  const time = running ? Date.now() : pausedAt;
+  const point = live
+    ? (freshOrbit(liveOrbit) && propagatedPoint(liveOrbit, time))
+    : orbitPoint(phase, elapsed);
+  if (!point) {
+    drawGlobe();
+    updateReadouts();
+    return;
+  }
+  const liveGeometry = live ? sampleLivePaths(time) : null;
+  const orbit = liveGeometry?.ring ?? Array.from({length:541},(_,i)=>orbitPoint(i*tau/540,elapsed));
   path(orbit,()=>true,'#ffd29042',1,[4,5]);
   drawGlobe();
   path(orbit,orbitalVisible,'#ffd290d4',1.4);
-  const satellite = orbitPoint(phase,elapsed);
-  const ground = subSatellite(satellite);
+  const ground = subSatellite(point);
   if ($('track').checked) {
-    const trail = Array.from({length:241},(_,i) => {
-      const ago = period*(240-i)/240;
-      return subSatellite(orbitPoint(phase-ago*tau/period,elapsed-ago)).point;
-    });
+    const trail = liveGeometry ? [...liveGeometry.trail, ground.point] :
+      Array.from({length:241},(_,i) => {
+        const ago = period*(240-i)/240;
+        return subSatellite(orbitPoint(phase-ago*tau/period,elapsed-ago)).point;
+      });
     path(trail,surfaceVisible,'#84efbebd',1.8);
     if (surfaceVisible(ground.point)) drawMarker(ground.point,'#a7facf',3.5);
   }
-  drawSatellite(satellite,ground.point);
-  updateReadouts(ground);
+  drawSatellite(point,ground.point);
+  updateReadouts(ground,point,time);
 }
 
 function resize() {
@@ -455,7 +593,7 @@ function animate(now) {
   const delta = Math.min((now-last)/1000,.1);
   last = now;
   if (running) {
-    elapsed += delta*Number($('speed').value);
+    if (!live) elapsed += delta*Number($('speed').value);
     if (now - lastDraw >= 30) {
       draw();
       lastDraw = now;
@@ -468,6 +606,7 @@ function updatePlay() {
 }
 $('play').addEventListener('click',() => {
   running = !running;
+  if (!running && live) pausedAt = Date.now();
   updatePlay();
   globeDirty = true;
   draw();
@@ -481,7 +620,17 @@ $('spin').addEventListener('change',event => {
   globeDirty = true;
   draw();
 });
-$('reset').addEventListener('click',() => {Object.assign(view,home);updateView();draw();});
+$('mode').addEventListener('change', event => {
+  live = event.target.value === 'live';
+  if (live) pausedAt = Date.now();
+  $('speed').disabled = live;
+  $('spin').disabled = live;
+  $('epoch-row').hidden = !live;
+  $('clock-label').textContent = live ? 'Waktu posisi (UTC)' : 'Waktu simulasi';
+  centerView();
+  draw();
+});
+$('reset').addEventListener('click',() => {centerView();draw();});
 for (const id of ['grid','track']) $(id).addEventListener('change',draw);
 
 function rotate(lonDelta,latDelta) {
@@ -515,6 +664,7 @@ updatePlay();
 resize();
 new ResizeObserver(resize).observe(canvas);
 requestAnimationFrame(animate);
+document.addEventListener('DOMContentLoaded', startLiveOrbit);
 </script>
 </body>
 </html>

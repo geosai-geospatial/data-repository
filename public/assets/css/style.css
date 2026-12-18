@@ -79,7 +79,7 @@ svg { flex: none; }
 .nav a.nav-cta { background: var(--brand); color: #fff; margin-left: 8px; }
 .nav a.nav-cta:hover { background: var(--brand-dark); color: #fff; }
 
-@media (max-width: 680px) {
+@media (max-width: 900px) {
   .nav-toggle {
     display: inline-flex; min-height: 44px; border: 1px solid var(--border);
     color: var(--brand); background: var(--surface);

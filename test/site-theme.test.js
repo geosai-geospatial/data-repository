@@ -41,3 +41,25 @@ test("public pages load theme before shared styles; orbit uses shared navigation
  assert.ok(orbit.includes('data-page="orbit-landsat"'));
  assert.ok(orbit.includes('src="assets/js/app.js"'));
 });
+
+test("GeoSAI navigation uses deployment revision for the Geoid page",()=>{
+ const app=fs.readFileSync(path.join(root,"assets/js/app.js"),"utf8");
+ function navigate(revision){
+   const handlers={}, links=[{href:"geoid-ellipsoid.html"},{href:"geoid-ellipsoid.html"}];
+   const document={
+     currentScript:{src:"https://geosai.my.id/assets/js/app.js"+revision},
+     baseURI:"https://geosai.my.id/orbit-landsat.html",
+     body:{getAttribute(){return "orbit-landsat";}},
+     getElementById(){return null;},
+     addEventListener(event,callback){handlers[event]=callback;},
+     querySelectorAll(selector){return selector==='a[href="geoid-ellipsoid.html"]'?
+       links.map(link=>({setAttribute(key,value){link[key]=value;}})):[];}
+   };
+   vm.runInNewContext(app,{document,window:{SITE:{}},URL});
+   handlers.DOMContentLoaded();
+   return links.map(link=>link.href);
+ }
+ assert.deepEqual(navigate("?v=06f027d6"),["geoid-ellipsoid.html?v=06f027d6","geoid-ellipsoid.html?v=06f027d6"]);
+ assert.deepEqual(navigate(""),["geoid-ellipsoid.html","geoid-ellipsoid.html"]);
+ assert.deepEqual(navigate("?v=invalid"),["geoid-ellipsoid.html","geoid-ellipsoid.html"]);
+});

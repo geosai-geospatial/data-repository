@@ -1,6 +1,17 @@
 (function () {
   "use strict";
 
+  // Pages versions assets per deployment. Carry that same revision to Geoid's
+  // HTML so navigation cannot reuse a pre-theme cached copy of the page.
+  var scriptURL = document.currentScript && document.currentScript.src;
+  var revision = scriptURL ? new URL(scriptURL, document.baseURI).searchParams.get("v") : null;
+  function versionGeoidLinks() {
+    if (!revision || !/^[0-9a-f]{8}$/i.test(revision)) return;
+    document.querySelectorAll('a[href="geoid-ellipsoid.html"]').forEach(function (link) {
+      link.setAttribute("href", "geoid-ellipsoid.html?v=" + revision);
+    });
+  }
+
   var SITE = window.SITE;
   var DATASETS = [];
 
@@ -603,6 +614,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     var page = document.body.getAttribute("data-page");
     renderLayout(page);
+    versionGeoidLinks();
     initCopy();
     wireServiceButtons();
     if (page === "home") {

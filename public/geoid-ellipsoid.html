@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5e4b'/%3E%3Cpath d='M7 10v14l6-3 6 3 6-3V7l-6 3-6-3z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<title>Geoid dan Ellipsoid 3D — GeoSAI</title>
+<meta name="theme-color" content="#0f5e4b">
+<meta name="description" content="Visualisasi 3D interaktif untuk memahami perbedaan geoid dan ellipsoid.">
+<style>
+.geoid-page{padding:48px 0 72px}.geoid-page .page-head{max-width:780px;margin-bottom:28px}.geoid-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px}.geoid-stage{position:relative;min-height:560px;overflow:hidden;background:radial-gradient(circle at 30% 25%,#174e6c 0,#07283d 38%,#041723 100%);border-radius:16px;border:1px solid #164a63;box-shadow:var(--shadow)}#geoid-canvas{display:block;width:100%;height:560px;touch-action:none}.geoid-caption{position:absolute;left:18px;bottom:16px;right:18px;color:#dceff7;font-size:13px;line-height:1.45;pointer-events:none}.geoid-caption strong{color:#fff}.geoid-status{position:absolute;top:14px;left:14px;color:#ddf5ff;background:rgba(3,22,34,.7);border:1px solid rgba(150,220,245,.25);padding:7px 10px;border-radius:8px;font-size:12px}.geoid-controls{padding:20px}.geoid-controls h2{font-size:18px;margin:0 0 5px}.geoid-controls p{font-size:13px;color:var(--muted);margin:0 0 18px}.geoid-control{display:grid;gap:7px;margin:16px 0}.geoid-control label{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}.geoid-control output{color:var(--brand);font-variant-numeric:tabular-nums}.geoid-control input{width:100%;accent-color:var(--brand)}.geoid-toggle{display:flex;align-items:center;gap:9px;margin:14px 0;font-size:14px;cursor:pointer}.geoid-toggle input{accent-color:var(--brand)}.geoid-actions{display:flex;gap:8px;margin-top:20px}.geoid-actions .btn{font-size:13px;padding:9px 11px;cursor:pointer}.geoid-legend{display:grid;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--border);font-size:13px}.geoid-key{display:flex;align-items:center;gap:9px}.geoid-dot{width:12px;height:12px;border-radius:50%;flex:none}.geoid-dot.ellipsoid{background:#63b9e8}.geoid-dot.geoid{background:#f3a84f}.geoid-dot.sea{background:#b7d6eb}.geoid-explain{margin-top:28px}.geoid-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.geoid-card{padding:19px}.geoid-card h2{font-size:17px;margin:0 0 8px}.geoid-card p{margin:0;font-size:14px;color:var(--muted);line-height:1.6}.geoid-note{margin-top:18px;padding:15px 18px;border-left:4px solid #e69a42;background:#fff8ed;border-radius:0 10px 10px 0;font-size:14px;line-height:1.55}.geoid-note strong{color:#8c4d00}@media(max-width:820px){.geoid-grid{grid-template-columns:1fr}.geoid-stage,#geoid-canvas{min-height:440px;height:62vh;max-height:560px}.geoid-controls{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.geoid-controls h2,.geoid-controls>p,.geoid-controls .geoid-actions,.geoid-controls .geoid-legend{grid-column:1/-1}}@media(max-width:560px){.geoid-page{padding-top:28px}.geoid-stage,#geoid-canvas{min-height:380px;height:58vh}.geoid-controls{display:block}.geoid-cards{grid-template-columns:1fr}.geoid-caption{font-size:12px}.geoid-status{font-size:11px}}</style>
+</head>
+<body data-page="geoid">
+<a class="skip-link" href="#visualisasi">Langsung ke visualisasi</a>
+<header class="site-header" id="site-header"></header>
+<main class="geoid-page">
+<div class="container">
+  <div class="detail-head page-head">
+    <span class="kicker">Eksplorasi 3D</span>
+    <h1>Geoid vs. ellipsoid</h1>
+    <p class="lead">Putar Bumi untuk melihat dua cara berbeda merepresentasikan permukaan referensi ketinggian. Ellipsoid adalah model matematis yang halus; geoid mendekati permukaan laut rata-rata global yang tidak rata.</p>
+  </div>
+  <div class="geoid-grid" id="visualisasi">
+    <section class="geoid-stage" aria-label="Visualisasi 3D geoid dan ellipsoid">
+      <canvas id="geoid-canvas">Browser Anda tidak mendukung WebGL. Coba buka halaman ini di browser yang lebih baru.</canvas>
+      <p class="geoid-status" id="geoid-status">Memuat visualisasi…</p>
+      <p class="geoid-caption"><strong>Geser untuk memutar</strong> · cubit/scroll untuk memperbesar · bentuk geoid di sini <strong>dibesar-besarkan secara visual</strong> agar selisihnya terlihat.</p>
+    </section>
+    <aside class="panel geoid-controls">
+      <h2>Atur tampilan</h2>
+      <p>Bandingkan kedua permukaan secara langsung.</p>
+      <div class="geoid-control"><label for="exaggeration">Pembesaran geoid <output id="exaggeration-out">900×</output></label><input id="exaggeration" type="range" min="0" max="1800" value="900" step="50"></div>
+      <div class="geoid-control"><label for="ellipsoid-opacity">Transparansi ellipsoid <output id="ellipsoid-opacity-out">36%</output></label><input id="ellipsoid-opacity" type="range" min="5" max="85" value="36" step="1"></div>
+      <label class="geoid-toggle"><input id="show-ellipsoid" type="checkbox" checked> Tampilkan ellipsoid</label>
+      <label class="geoid-toggle"><input id="show-geoid" type="checkbox" checked> Tampilkan geoid</label>
+      <label class="geoid-toggle"><input id="spin" type="checkbox" checked> Putar perlahan</label>
+      <div class="geoid-actions"><button class="btn btn-primary" id="reset-view" type="button">Atur ulang</button><button class="btn btn-email" id="side-view" type="button">Tampak samping</button></div>
+      <div class="geoid-legend"><div class="geoid-key"><i class="geoid-dot ellipsoid"></i>Ellipsoid WGS 84 (model halus)</div><div class="geoid-key"><i class="geoid-dot geoid"></i>Geoid ilustratif (bergelombang)</div><div class="geoid-key"><i class="geoid-dot sea"></i>Garis lintang &amp; bujur</div></div>
+    </aside>
+  </div>
+  <section class="geoid-explain">
+    <div class="geoid-cards">
+      <article class="panel geoid-card"><h2>Ellipsoid</h2><p>Permukaan acuan matematis berbentuk elipsoid pipih. GPS menghitung posisi dan tinggi terhadap model ini karena sederhana dan konsisten di seluruh dunia.</p></article>
+      <article class="panel geoid-card"><h2>Geoid</h2><p>Permukaan equipotensial gravitasi yang kira-kira mengikuti muka laut rata-rata tanpa ombak, arus, dan pasang surut. Ini yang dekat dengan arti “tinggi di atas permukaan laut”.</p></article>
+      <article class="panel geoid-card"><h2>Selisihnya</h2><p>Undulasi geoid adalah jarak antara geoid dan ellipsoid. Untuk mengubah tinggi GNSS ke tinggi ortometrik: <em>H ≈ h − N</em>.</p></article>
+    </div>
+    <p class="geoid-note"><strong>Penting:</strong> ini adalah model pembelajaran, bukan model gravitasi resmi. Pola gelombangnya sintetis dan sangat dibesar-besarkan. Untuk pekerjaan survei gunakan model geoid resmi yang sesuai wilayah dan datum vertikalnya.</p>
+  </section>
+</div>
+</main>
+<footer class="site-footer" id="site-footer"></footer>
+<script src="assets/js/config.js"></script><script src="assets/js/app.js"></script>
+<script>
+(function(){
+"use strict";
+var canvas=document.getElementById("geoid-canvas"),status=document.getElementById("geoid-status"),gl=canvas.getContext("webgl",{alpha:false,antialias:true});
+if(!gl){status.textContent="WebGL tidak tersedia di browser ini.";return;}
+var vs="attribute vec3 p;attribute vec3 n;uniform mat4 mvp;uniform mat4 rot;varying vec3 vN;varying vec3 vP;void main(){vN=mat3(rot)*n;vP=(rot*vec4(p,1.0)).xyz;gl_Position=mvp*vec4(p,1.0);}";
+var fs="precision mediump float;uniform vec4 color;uniform float alpha;varying vec3 vN;varying vec3 vP;void main(){vec3 l=normalize(vec3(-.45,.7,1.));float d=max(.16,dot(normalize(vN),l));float rim=pow(1.-max(0.,dot(normalize(vN),normalize(vec3(0.,0.,1.)))),2.);gl_FragColor=vec4(color.rgb*(d+.12*rim),alpha);}";
+function shader(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}var prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+var loc={p:gl.getAttribLocation(prog,"p"),n:gl.getAttribLocation(prog,"n"),mvp:gl.getUniformLocation(prog,"mvp"),rot:gl.getUniformLocation(prog,"rot"),color:gl.getUniformLocation(prog,"color"),alpha:gl.getUniformLocation(prog,"alpha")};
+function geoid(lat,lon){return .011*Math.sin(2.*lat)*Math.cos(3.*lon)+.008*Math.cos(3.*lat-1.)*Math.sin(2.*lon)+.005*Math.sin(5.*lon+lat)*Math.cos(lat);}
+function mesh(kind){var p=[],n=[],ix=[],la=46,lo=72;for(var y=0;y<=la;y++){var lat=-Math.PI/2+y*Math.PI/la;for(var x=0;x<=lo;x++){var lon=x*2*Math.PI/lo-Math.PI;var e=kind==="geo"?geoid(lat,lon):0;var a=1+e,b=.9933+e;var px=a*Math.cos(lat)*Math.cos(lon),py=b*Math.sin(lat),pz=a*Math.cos(lat)*Math.sin(lon);p.push(px,py,pz);var L=Math.hypot(px,py,pz);n.push(px/L,py/L,pz/L)}}for(y=0;y<la;y++)for(x=0;x<lo;x++){var q=y*(lo+1)+x;ix.push(q,q+1,q+lo+1,q+1,q+lo+2,q+lo+1)}return{p:buf(p),n:buf(n),i:ibuf(ix),count:ix.length};}
+function buf(a){var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return b}function ibuf(a){var b=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(a),gl.STATIC_DRAW);return b}
+var ell=mesh("ell"),geo=mesh("geo"),rotX=-.24,rotY=.65,scale=1,drag=false,last,spin=true,showE=true,showG=true,ex=900,op=.36;
+function mm(a,b){var r=[];for(var i=0;i<16;i++){var row=i>>2,col=i&3;r[i]=a[row*4]*b[col]+a[row*4+1]*b[col+4]+a[row*4+2]*b[col+8]+a[row*4+3]*b[col+12]}return r}
+function matrix(){var cx=Math.cos(rotX),sx=Math.sin(rotX),cy=Math.cos(rotY),sy=Math.sin(rotY);var R=[cy,sy*sx,-sy*cx,0,0,cx,sx,0,sy,-cy*sx,cy*cx,0,0,0,0,1];var z=-3.3/scale,aspect=canvas.width/canvas.height,f=1.65;var P=[f/aspect,0,0,0,0,f,0,0,0,0,-1.02,-1,0,0,-.202,0];var T=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,z,1];return{r:R,m:mm(P,mm(T,R))}}
+function draw(m,c,a){gl.bindBuffer(gl.ARRAY_BUFFER,m.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(loc.p);gl.bindBuffer(gl.ARRAY_BUFFER,m.n);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(loc.n);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);gl.uniform4fv(loc.color,c);gl.uniform1f(loc.alpha,a);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_SHORT,0)}
+function resize(){var r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);gl.viewport(0,0,canvas.width,canvas.height)}
+function render(){resize();var a=ex/900; /* mesh displacement is intentionally lesson-scale */ gl.clearColor(.015,.09,.14,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);var M=matrix();gl.uniformMatrix4fv(loc.mvp,false,new Float32Array(M.m));gl.uniformMatrix4fv(loc.rot,false,new Float32Array(M.r));if(showE)draw(ell,[.24,.67,.92,1],op);if(showG)draw(geo,[.97,.52,.16,1],.78);if(spin&&!drag)rotY+=.003;requestAnimationFrame(render)}
+canvas.addEventListener("pointerdown",function(e){drag=true;last=e;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener("pointermove",function(e){if(!drag)return;rotY+=(e.clientX-last.clientX)*.012;rotX+=(e.clientY-last.clientY)*.012;rotX=Math.max(-1.4,Math.min(1.4,rotX));last=e});canvas.addEventListener("pointerup",function(){drag=false});canvas.addEventListener("wheel",function(e){e.preventDefault();scale=Math.max(.65,Math.min(1.7,scale*(e.deltaY>0?.91:1.1)))},{passive:false});
+function q(id){return document.getElementById(id)}q("exaggeration").oninput=function(){ex=+this.value;q("exaggeration-out").textContent=ex+"×"};q("ellipsoid-opacity").oninput=function(){op=+this.value/100;q("ellipsoid-opacity-out").textContent=this.value+"%"};q("show-ellipsoid").onchange=function(){showE=this.checked};q("show-geoid").onchange=function(){showG=this.checked};q("spin").onchange=function(){spin=this.checked};q("reset-view").onclick=function(){rotX=-.24;rotY=.65;scale=1};q("side-view").onclick=function(){rotX=0;rotY=Math.PI/2;scale=1};status.textContent="WebGL aktif · model pembelajaran";setTimeout(function(){status.style.opacity=".55"},2400);render();
+})();
+</script>
+</body></html>

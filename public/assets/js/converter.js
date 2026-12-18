@@ -226,7 +226,7 @@
     return { mobile: !!mobile, deviceMemory: navigator.deviceMemory || 0 };
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function init() {
     // Start the worker now, so its scripts are loaded before any file is
     // picked (the converter then also works with the internet off).
     ask("limit", { env: deviceEnv() }).then(function (limit) {
@@ -266,5 +266,7 @@
     document.querySelectorAll('input[name="cv-format"]').forEach(function (r) { r.addEventListener("change", formatHint); });
     $("cv-convert").addEventListener("click", convert);
     $("cv-clear").addEventListener("click", clearAll);
-  });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();

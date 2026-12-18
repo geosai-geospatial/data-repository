@@ -8,7 +8,7 @@ Website for GeoSAI's geospatial services (due diligence, remote sensing, carbon 
 - `services.html`: the services, how an engagement runs, and a services FAQ. The content is plain HTML; edit it directly. Every button with a `data-service="…"` attribute opens a pre-filled consultation email naming that service (an empty value is a general consultation); without JavaScript it falls back to `contact.html`.
 - `dataset.html?id=…`: dataset detail.
 - `contact.html`: email templates (consultation, data questions, samples, orders, invoices) and the FAQ.
-- `ruang-gis.html`: beginner-friendly browser GIS workspace (*Ruang GIS* under *Alat GIS*).
+- `ruang-gis.html`: main browser GIS workspace (*Ruang GIS* in the site navigation).
 - `buat-peta.html`: free public map maker (*Buat Peta* in the menu). See below.
 - `konversi-data.html`: free public data converter (*Konversi* in the menu). See below.
 - `lihat-geotiff.html`: free public GeoTIFF viewer (*GeoTIFF* in the menu). See below.
@@ -45,7 +45,7 @@ Public pages ──────────────────────�
 
 Open or drop multiple files, turn layers on and off, zoom to a layer and click a vector feature to see its attributes. Switch among OpenStreetMap, Esri imagery, Natural Earth boundaries for Indonesia and neighbouring countries, and a blank canvas. The included Indonesian cities dataset works as a first exercise.
 
-The workspace uses the existing vector reader and spatial analysis worker for GeoJSON, shapefiles, KML/KMZ, GPX and CSV with coordinates. It accepts vector files up to 25 MB per import group and displays a resampled GeoTIFF preview. Buffer and feature measurement create new layers that can be downloaded as GeoJSON. The existing tools, including GeoTIFF band controls and PDF extraction, open in their own tabs. Imported data stays in browser memory for the session.
+The workspace uses the existing vector reader and spatial analysis worker for GeoJSON, shapefiles, KML/KMZ, GPX and CSV with coordinates. It accepts vector files up to 25 MB per import group and displays a resampled GeoTIFF preview. Buffer and feature measurement create new layers that can be downloaded as GeoJSON. The workspace opens the six existing GIS tools in the same document and keeps their state and the main map intact when switching. Existing vector layers can be used directly in print maps, conversion, 3D terrain and advanced analysis. GeoTIFF layers can be opened in the band viewer. Advanced analysis and PDF extraction can add their results to the main map. Imported data stays in browser memory for the session.
 
 ## Public map maker
 

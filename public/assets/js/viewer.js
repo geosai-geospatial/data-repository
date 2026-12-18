@@ -65,6 +65,8 @@
   });
 
   var map = L.map("gv-map", { center: [-2.5, 118], zoom: 4, maxZoom: 22, zoomSnap: 0.5 });
+  var host = $("viewer").closest(".gis-tool-view");
+  if (host) host.addEventListener("gis:shown", function () { map.invalidateSize({ pan: false }); });
   var BASEMAPS = {
     osm: function () {
       return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {

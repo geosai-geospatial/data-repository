@@ -114,6 +114,7 @@
     },
   });
 
+  var host = $("ekstrak").closest(".gis-tool-view");
   var view = L.map("px-view", { crs: L.CRS.Simple, minZoom: -6, maxZoom: 5, zoomSnap: 0.25, zoomDelta: 0.5, attributionControl: false, center: [0, 0], zoom: 0 });
   // Page images go in their own pane, under the frame, grid and highlights.
   view.createPane("pdf").style.zIndex = 350;
@@ -942,6 +943,10 @@
     world.invalidateSize();
     updateWorldMap();
   }
+  if (host) host.addEventListener("gis:shown", function () {
+    if (currentTab === "map" && world) world.invalidateSize({ pan: false });
+    else view.invalidateSize({ pan: false });
+  });
   $("px-tab-pdf").addEventListener("click", function () { showTab("pdf"); });
   $("px-tab-map").addEventListener("click", function () { if (state.fit) showTab("map"); });
   $("px-basemap").addEventListener("change", function () { if (world) setBasemap(this.value); });
@@ -992,6 +997,17 @@
     var url = URL.createObjectURL(blob);
     state.urls.push(url);
     $("px-downloads").insertAdjacentHTML("beforeend", '<li><a class="btn btn-email" href="' + url + '" download="' + esc(filename) + '">' + esc(filename) + "</a><span>" + esc(what) + " · " + mb(blob.size) + "</span></li>");
+    if (host) {
+      var add = document.createElement("button");
+      add.type = "button";
+      add.className = "btn btn-email";
+      add.textContent = "Tambahkan ke peta";
+      add.addEventListener("click", function () {
+        var file = new File([blob], filename, { type: blob.type });
+        host.dispatchEvent(new CustomEvent("gis:add-file", { bubbles: true, detail: file }));
+      });
+      $("px-downloads").lastElementChild.append(add);
+    }
     $("px-results").hidden = false;
   }
   function writeVector(features, name, format) {

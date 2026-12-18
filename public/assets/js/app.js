@@ -53,19 +53,9 @@
 
   // ---------- Shared layout ----------
   function renderNavigation(header, page, logo) {
-    var tools = [
-      ["workspace", "ruang-gis.html", "Ruang GIS"],
-      ["mapmaker", "buat-peta.html", "Buat Peta"],
-      ["terrain", "medan-3d.html", "Peta Medan 3D"],
-      ["converter", "konversi-data.html", "Konversi Data"],
-      ["viewer", "lihat-geotiff.html", "Lihat GeoTIFF"],
-      ["pdfmap", "ekstrak-pdf.html", "Ekstrak Peta PDF"],
-      ["analysis", "analisis-spasial.html", "Analisis Spasial"],
-    ];
     function link(href, label, current) {
       return '<a href="' + href + '"' + (current ? ' aria-current="page"' : "") + ">" + label + "</a>";
     }
-    var toolsActive = tools.some(function (tool) { return page === tool[0]; });
     var menuIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     header.innerHTML =
       '<div class="container">' +
@@ -74,11 +64,7 @@
       '<nav id="main-nav" class="nav" aria-label="Navigasi utama">' +
       link("services.html", "Layanan", page === "services") +
       link("index.html#katalog", "Data", page === "home" || page === "dataset") +
-      '<div class="nav-tools"><button type="button" class="nav-tools-toggle' + (toolsActive ? ' active' : '') +
-      '" aria-expanded="false" aria-controls="nav-tools-panel">Alat GIS' + ICONS.chevron + '</button>' +
-      '<div class="nav-tools-panel" id="nav-tools-panel" hidden>' +
-      tools.map(function (tool) { return link(tool[1], tool[2], page === tool[0]); }).join("") +
-      "</div></div>" +
+      link(page === "workspace" ? "#peta" : "ruang-gis.html", "Ruang GIS", page === "workspace") +
       link("orbit-landsat.html", "Orbit Landsat 9", page === "orbit-landsat") +
       link("contact.html", "Kontak", page === "contact") +
       (page === "admin" ? "" : '<a class="nav-cta" href="contact.html" data-service="">Konsultasi</a>') +
@@ -86,47 +72,28 @@
 
     var menuButton = header.querySelector(".nav-toggle");
     var nav = header.querySelector(".nav");
-    var toolsGroup = header.querySelector(".nav-tools");
-    var toolsButton = header.querySelector(".nav-tools-toggle");
-    var toolsPanel = header.querySelector(".nav-tools-panel");
     var mobile = window.matchMedia("(max-width: 680px)");
 
     function expanded(button) {
       return button.getAttribute("aria-expanded") === "true";
     }
-    function setTools(open) {
-      toolsButton.setAttribute("aria-expanded", String(open));
-      toolsPanel.hidden = !open;
-    }
     function setMenu(open) {
       menuButton.setAttribute("aria-expanded", String(open));
-      if (!open) setTools(false);
     }
     menuButton.addEventListener("click", function () { setMenu(!expanded(menuButton)); });
-    toolsButton.addEventListener("click", function () { setTools(!expanded(toolsButton)); });
     nav.addEventListener("click", function (event) {
       if (event.target.closest("a")) setMenu(false);
     });
     document.addEventListener("click", function (event) {
       if (!header.contains(event.target)) setMenu(false);
-      else if (!toolsGroup.contains(event.target)) setTools(false);
     });
     header.addEventListener("focusout", function (event) {
-      if (!event.relatedTarget) return;
-      if (!header.contains(event.relatedTarget)) setMenu(false);
-      else if (!toolsGroup.contains(event.relatedTarget)) setTools(false);
+      if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false);
     });
     header.addEventListener("keydown", function (event) {
-      if (event.key !== "Escape") return;
-      if (expanded(toolsButton)) {
-        setTools(false);
-        toolsButton.focus();
-      } else if (expanded(menuButton)) {
-        setMenu(false);
-        menuButton.focus();
-      } else {
-        return;
-      }
+      if (event.key !== "Escape" || !expanded(menuButton)) return;
+      setMenu(false);
+      menuButton.focus();
       event.preventDefault();
     });
     mobile.addEventListener("change", function () { setMenu(false); });
@@ -143,7 +110,7 @@
         '<div><a class="logo" href="index.html">' + logo + esc(SITE.name) + "</a>" +
         "<p>" + esc(SITE.tagline) + "</p></div>" +
         '<div><h4>Layanan</h4><ul><li><a href="services.html#uji-tuntas">Uji tuntas spasial</a></li><li><a href="services.html#penginderaan-jauh">Penginderaan jauh</a></li><li><a href="services.html#karbon">Proyek karbon</a></li><li><a href="services.html">Semua layanan</a></li></ul></div>' +
-        '<div><h4>Data</h4><ul><li><a href="index.html#katalog">Katalog dataset</a></li><li><a href="buat-peta.html">Buat peta gratis</a></li><li><a href="konversi-data.html">Konversi data gratis</a></li><li><a href="lihat-geotiff.html">Lihat GeoTIFF gratis</a></li><li><a href="ekstrak-pdf.html">Ekstrak peta PDF gratis</a></li><li><a href="analisis-spasial.html">Analisis spasial gratis</a></li><li><a href="contact.html">Minta sampel</a></li></ul></div>' +
+        '<div><h4>Data</h4><ul><li><a href="index.html#katalog">Katalog dataset</a></li><li><a href="ruang-gis.html">Ruang GIS</a></li><li><a href="ruang-gis.html#alat-cetak">Buat peta gratis</a></li><li><a href="ruang-gis.html#alat-konversi">Konversi data gratis</a></li><li><a href="ruang-gis.html#alat-geotiff">Lihat GeoTIFF gratis</a></li><li><a href="ruang-gis.html#alat-pdf">Ekstrak peta PDF gratis</a></li><li><a href="ruang-gis.html#alat-analisis">Analisis spasial gratis</a></li><li><a href="contact.html">Minta sampel</a></li></ul></div>' +
         '<div><h4>Bantuan</h4><ul><li><a href="contact.html">Kontak &amp; pemesanan</a></li><li><a href="contact.html#faq">Pertanyaan umum</a></li>' + (page === "admin" ? "" : '<li><a href="#dukung">Dukung GeoSAI</a></li>') + '</ul></div>' +
         "</div>" +
         '<div class="footer-bottom"><span>&copy; ' + new Date().getFullYear() + " " + esc(SITE.name) + ".</span>" +

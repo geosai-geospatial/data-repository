@@ -66,13 +66,14 @@
       link("index.html#katalog", "Data", page === "home" || page === "dataset") +
       link(page === "workspace" ? "#peta" : "ruang-gis.html", "Ruang GIS", page === "workspace") +
       link("orbit-landsat.html", "Orbit Landsat 9", page === "orbit-landsat") +
+      link("geoid-ellipsoid.html", "Geoid 3D", page === "geoid") +
       link("contact.html", "Kontak", page === "contact") +
       (page === "admin" ? "" : '<a class="nav-cta" href="contact.html" data-service="">Konsultasi</a>') +
       "</nav></div>";
 
     var menuButton = header.querySelector(".nav-toggle");
     var nav = header.querySelector(".nav");
-    var mobile = window.matchMedia("(max-width: 680px)");
+    var mobile = window.matchMedia("(max-width: 900px)");
 
     function expanded(button) {
       return button.getAttribute("aria-expanded") === "true";

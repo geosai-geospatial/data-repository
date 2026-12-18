@@ -15,6 +15,7 @@
   });
   const indonesia = L.latLngBounds([-11, 95], [6, 141]);
   map.createPane("gisContext").style.zIndex = 190;
+  map.createPane("gisContextLabels").style.zIndex = 191;
   map.createPane("gisRaster").style.zIndex = 350;
   const context = L.layerGroup([], { attribution: "Natural Earth" });
   const tileOptions = { maxZoom: 22, maxNativeZoom: 19, noWrap: true };
@@ -54,7 +55,7 @@
       }).addTo(context);
       if (country.rank <= 3) {
         L.marker([country.label[1], country.label[0]], {
-          pane: "gisContext", interactive: false, keyboard: false,
+          pane: "gisContextLabels", interactive: false, keyboard: false,
           icon: L.divIcon({ className: "gis-country", html: country.name, iconSize: [108, 18] }),
         }).addTo(context);
       }
@@ -331,6 +332,7 @@
     const bounds = L.latLngBounds([]);
     const errors = [];
     let imported = 0;
+    let importedVectors = false;
     for (const group of groupFiles(files)) {
       const file = group[0];
       try {
@@ -344,14 +346,16 @@
           added = addVector(file.name, draw, summary.features, summary.format);
         }
         bounds.extend(added.bounds);
+        importedVectors ||= Boolean(added.features);
         imported++;
       } catch (error) {
         errors.push(file.name + " — " + readableError(error));
       }
     }
     if (bounds.isValid()) fit(bounds);
-    const notice = imported ? number.format(imported) + " lapisan ditambahkan. Klik fitur untuk melihat atributnya." : "";
-    status([notice, ...errors].filter(Boolean).join(" "), Boolean(errors.length));
+    const notice = imported ? number.format(imported) + " lapisan ditambahkan." : "";
+    const hint = importedVectors ? "Klik fitur untuk melihat atributnya." : "";
+    status([notice, hint, ...errors].filter(Boolean).join(" "), Boolean(errors.length));
   }
 
   $("open").addEventListener("click", () => $("files").click());

@@ -93,7 +93,7 @@
 .gis-map-tools label { color: var(--muted); font-weight: 600; }
 .gis-map-wrap { position: relative; }
 #gis-map {
-  height: clamp(380px, calc(100dvh - 260px), 780px);
+  height: clamp(380px, calc(100dvh - 326px), 780px);
   background: #e2eeef;
 }
 .gis-map-footer { min-height: 42px; font-size: 13px; color: var(--muted); }

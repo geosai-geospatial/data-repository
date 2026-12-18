@@ -5,31 +5,69 @@
   const ctx = canvas.getContext("2d");
   if (!ctx) { status.textContent = "Canvas tidak tersedia."; return; }
   const A = 6378137, B = 6356752.314245, E2 = 1 - (B/A)**2;
-  const rows = 36, cols = 72;
+  const data = window.GEOSAI_GEOID_DATA;
+  if (!data || data.model !== "EGM96" || data.rows !== 91 || data.cols !== 180) {
+    status.textContent = "Data EGM96 gagal dimuat. Muat ulang halaman."; return;
+  }
+  function unpack(encoded) {
+    const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const view = new DataView(bytes.buffer);
+    return Array.from({length: bytes.length/2}, (_, i) => view.getInt16(i*2,true));
+  }
+  const heights = unpack(data.heights);
+  if (heights.length !== data.rows*data.cols) {
+    status.textContent = "Data EGM96 tidak lengkap."; return;
+  }
+  const rows = canvas.getBoundingClientRect().width < 600 ? 60 : 90, cols = rows*2;
   const points = [], faces = [];
-  // Synthetic undulation (metres), smooth and single-valued at the poles.
+  // Bilinear interpolation on the bundled 2° grid (centimetres → metres).
   function undulation(lat, lon) {
-    const c = Math.cos(lat), s = Math.sin(lat);
-    return 55 * c*c * Math.sin(2*lon + .6) + 35 * c * s * Math.cos(lon-1) +
-      25 * c*c*c * Math.cos(3*lon-2*lat) - 15 * Math.cos(2*lat);
+    const y = Math.max(0, Math.min(data.rows-1,(lat*180/Math.PI+90)/data.step));
+    const x = ((lon*180/Math.PI+180)%360+360)%360/data.step;
+    const j=Math.floor(y), i=Math.floor(x)%data.cols, j2=Math.min(j+1,data.rows-1), i2=(i+1)%data.cols;
+    const tx=x-Math.floor(x),ty=y-j;
+    return ((1-ty)*((1-tx)*heights[j*data.cols+i]+tx*heights[j*data.cols+i2])+
+      ty*((1-tx)*heights[j2*data.cols+i]+tx*heights[j2*data.cols+i2]))/100;
+  }
+  function geographicPoint(lat,lon) {
+    const c=Math.cos(lat),s=Math.sin(lat),normal=[c*Math.cos(lon),s,c*Math.sin(lon)];
+    const radius=1/Math.sqrt(1-E2*s*s);
+    return {base:[radius*normal[0],radius*(1-E2)*s,radius*normal[2]],normal,n:undulation(lat,lon)};
   }
   for (let j=0;j<=rows;j++) {
     const lat = -Math.PI/2 + j*Math.PI/rows;
     for (let i=0;i<=cols;i++) {
       const lon = -Math.PI + i*2*Math.PI/cols;
-      const c = Math.cos(lat), s = Math.sin(lat), normal = [c*Math.cos(lon),s,c*Math.sin(lon)];
-      const radius = 1 / Math.sqrt(1-E2*s*s);
-      points.push({base:[radius*normal[0],radius*(1-E2)*s,radius*normal[2]],normal,n:undulation(lat,lon)});
+      points.push(geographicPoint(lat,lon));
     }
   }
   for (let j=0;j<rows;j++) for (let i=0;i<cols;i++) {
     const k=j*(cols+1)+i;
     faces.push([k,k+1,k+cols+2,k+cols+1]);
   }
-  let yaw=.65, pitch=-.24, zoom=1, exaggeration=12000, opacity=.36;
-  let showE=true, showG=true, spin=false, frame=0, lastTime=0;
+  const coastLines=[], packed=unpack(data.coast);
+  for(let i=0;i<packed.length;){
+    const count=packed[i++],line=[];
+    for(let j=0;j<count;j++){
+      const lon=packed[i++]*Math.PI/18000,lat=packed[i++]*Math.PI/18000;
+      line.push(geographicPoint(lat,lon));
+    }
+    coastLines.push(line);
+  }
+  // Start centered over Africa/Europe and the Indian Ocean low.
+  let yaw=-1.05, pitch=-.24, zoom=1, exaggeration=12000, opacity=.15;
+  let showE=true, showG=true, showCoast=true, spin=false, frame=0, lastTime=0;
   const pointers=new Map();
   const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+  const ramp=[[-110,[23,49,139]],[-60,[14,153,202]],[-15,[53,185,133]],[0,[181,211,66]],[40,[249,182,36]],[90,[221,51,38]]];
+  function geoidColor(n) {
+    for(let i=1;i<ramp.length;i++)if(n<=ramp[i][0]){
+      const [a,c]=ramp[i-1],[b,d]=ramp[i],t=clamp((n-a)/(b-a),0,1);
+      return c.map((v,k)=>v+(d[k]-v)*t);
+    }
+    return ramp[ramp.length-1][1];
+  }
+  const faceColors=faces.map(ids=>geoidColor(ids.reduce((n,id)=>n+points[id].n,0)/ids.length));
   function transform(p, factor) {
     const d=p.n*factor/A;
     const x=p.base[0]+p.normal[0]*d, y=p.base[1]+p.normal[1]*d, z=p.base[2]+p.normal[2]*d;
@@ -40,7 +78,7 @@
   function projected(factor, w, h, r) {
     return points.map(p=>{
       const v=transform(p,factor);
-      return {x:w/2+r*v[0],y:h*.45-r*v[1],z:v[2],v};
+      return {x:w/2-r*v[0],y:h*.45-r*v[1],z:v[2],v};
     });
   }
   function shape(path, vertices) {
@@ -50,8 +88,9 @@
   }
   function drawSurface(vertices, geoid) {
     const visible=[];
-    for (const ids of faces) {
-      const p=vertices[ids[0]].v, a=vertices[ids[1]].v, b=vertices[ids[3]].v;
+    for (let index=0;index<faces.length;index++) {
+      const ids=faces[index];
+      const p=vertices[ids[0]].v, a=vertices[ids[2]].v, b=vertices[ids[index>=faces.length-cols?1:3]].v;
       const u=a.map((v,i)=>v-p[i]), v=b.map((v,i)=>v-p[i]);
       let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
       const len=Math.hypot(...n);
@@ -60,13 +99,13 @@
       if(n.reduce((s,v,i)=>s+v*center[i],0)<0)n=n.map(v=>-v);
       n=n.map(v=>v/len);
       if(n[2]<=0)continue;
-      const light=clamp(.36+.64*(n[0]*-.35+n[1]*.45+n[2]*.82),.23,1);
-      visible.push({ids,z:center[2],light});
+      const light=clamp(.36+.64*(n[0]*.35+n[1]*.45+n[2]*.82),.23,1);
+      visible.push({ids,z:center[2],light,index});
     }
     visible.sort((a,b)=>a.z-b.z);
     for(const face of visible){
       shape(face.ids,vertices);
-      const color=geoid?[245,164,68]:[70,161,218];
+      const color=geoid?faceColors[face.index]:[70,161,218];
       ctx.fillStyle="rgb("+color.map(v=>Math.round(v*face.light)).join(",")+")";
       ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.65;ctx.fill();ctx.stroke();
     }
@@ -79,13 +118,27 @@
       for(const id of ids){const p=vertices[id];if(p.z>=0){if(pen)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);pen=true;}else pen=false;}
       ctx.stroke();
     }
-    for(let j=3;j<rows;j+=6)line(Array.from({length:cols+1},(_,i)=>j*(cols+1)+i));
-    for(let i=0;i<cols;i+=6)line(Array.from({length:rows+1},(_,j)=>j*(cols+1)+i));
+    for(let j=rows/6;j<rows;j+=rows/6)line(Array.from({length:cols+1},(_,i)=>j*(cols+1)+i));
+    for(let i=0;i<cols;i+=cols/12)line(Array.from({length:rows+1},(_,j)=>j*(cols+1)+i));
     // Silhouette from the projected ellipsoid analytic covariance.
     const yRadius=Math.hypot(Math.cos(pitch)*B/A,Math.sin(pitch))*lastRadius;
     ctx.beginPath();ctx.ellipse(lastWidth/2,lastHeight*.45,lastRadius,yRadius,0,0,2*Math.PI);ctx.stroke();
   }
   let lastRadius=0,lastWidth=0,lastHeight=0;
+  function drawCoast(factor,w,h,r) {
+    ctx.beginPath();
+    for(const line of coastLines){
+      let pen=false;
+      for(const p of line){
+        const [x,y,z]=transform(p,factor);
+        if(z<.035){pen=false;continue;}
+        const px=w/2-r*x,py=h*.45-r*y;
+        if(pen)ctx.lineTo(px,py);else ctx.moveTo(px,py);
+        pen=true;
+      }
+    }
+    ctx.strokeStyle="rgba(7,24,31,.88)";ctx.lineWidth=1.05;ctx.lineJoin="round";ctx.stroke();
+  }
   function paint(w,h) {
     const r=Math.min(w*.34,h*.32)*zoom;
     lastRadius=r;lastWidth=w;lastHeight=h;
@@ -102,6 +155,7 @@
       }
       drawGrid(ellipse);
     }
+    if(showCoast&&(showG||showE))drawCoast(showG?exaggeration:0,w,h,r);
   }
   function render(time) {
     frame=0;
@@ -137,11 +191,16 @@
   q("ellipsoid-opacity").oninput=function(){opacity=+this.value/100;q("ellipsoid-opacity-out").textContent=this.value+"%";requestDraw();};
   q("show-ellipsoid").onchange=function(){showE=this.checked;requestDraw();};
   q("show-geoid").onchange=function(){showG=this.checked;requestDraw();};
+  q("show-coast").onchange=function(){showCoast=this.checked;requestDraw();};
+  q("true-scale").onclick=function(){
+    q("exaggeration").value="1";q("exaggeration").oninput();
+  };
   q("spin").onchange=function(){spin=this.checked;lastTime=0;requestDraw();};
-  q("reset-view").onclick=function(){yaw=.65;pitch=-.24;zoom=1;requestDraw();};
+  q("reset-view").onclick=function(){yaw=-1.05;pitch=-.24;zoom=1;requestDraw();};
   q("side-view").onclick=function(){yaw=Math.PI/2;pitch=0;zoom=1;requestDraw();};
   if(window.ResizeObserver)new ResizeObserver(requestDraw).observe(canvas);
   else window.addEventListener("resize",requestDraw);
-  status.textContent="Model 3D ilustratif · bukan data survei";
+  status.textContent="EGM96 · data NGA · grid 2°";
   requestDraw();
 })();
+

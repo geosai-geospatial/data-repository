@@ -5,6 +5,7 @@ import hashlib
 import shutil
 import tempfile
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from osgeo import gdal, ogr, osr
@@ -33,7 +34,8 @@ def normalized(text):
 
 
 def download_files(folder):
-    for filename, checksum in FILES.items():
+    def download(entry):
+        filename, checksum = entry
         path = folder / filename
         print(f"Downloading {filename}", flush=True)
         request = urllib.request.Request(f"{SOURCE}/files/{filename}?download=1")
@@ -42,7 +44,10 @@ def download_files(folder):
         with path.open("rb") as local:
             if hashlib.file_digest(local, "md5").hexdigest() != checksum:
                 raise ValueError(f"Checksum mismatch for {filename}")
-        yield path
+        return path
+
+    with ThreadPoolExecutor(max_workers=len(FILES)) as pool:
+        yield from pool.map(download, FILES.items())
 
 
 def add_feature(layer, geometry, properties):
@@ -67,7 +72,8 @@ def populate(inputs, staged):
     dataset.StartTransaction()
     for path in inputs:
         source = gdal.OpenEx(str(path), gdal.OF_VECTOR)
-        for layer in source:
+        for index in range(source.GetLayerCount()):
+            layer = source.GetLayer(index)
             if not layer.GetLayerDefn().GetGeomFieldCount():
                 continue
             columns = {normalized(field.GetName()): field.GetName() for field in layer.schema}
@@ -105,7 +111,9 @@ def populate(inputs, staged):
                     add_feature(boundaries, ogr.ForceToMultiPolygon(geometry), props)
                 elif geometry_type in ("POINT", "MULTIPOINT"):
                     props["geometry_kind"] = "point"
-                    points = [geometry] if geometry_type == "POINT" else geometry
+                    points = [geometry] if geometry_type == "POINT" else [
+                        geometry.GetGeometryRef(index) for index in range(geometry.GetGeometryCount())
+                    ]
                     for point in points:
                         add_feature(locations, point, props)
                 else:
@@ -146,7 +154,7 @@ def build(output, inputs, fetch):
         )
         result = None
         check = gdal.OpenEx(str(archive), gdal.OF_VECTOR)
-        if {layer.GetName() for layer in check} != set(layers):
+        if {check.GetLayer(index).GetName() for index in range(check.GetLayerCount())} != set(layers):
             raise ValueError("PMTiles archive is missing a vector layer")
         check = None
         archive.replace(output)

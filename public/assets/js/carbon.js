@@ -122,7 +122,8 @@
     const local = await cache?.match(archiveUrl).catch(() => undefined);
     if (local) {
       try {
-        return { archive: await fromBlob(await local.blob()), cache, stored: true };
+        const archive = await fromBlob(await local.blob());
+        return { archive, metadata: await archive.getMetadata(), cache, stored: true };
       } catch (_) {
         await cache.delete(archiveUrl).catch(() => {});
       }
@@ -130,12 +131,12 @@
 
     const remote = new pmtiles.PMTiles(archiveUrl);
     try {
-      await remote.getHeader();
-      return { archive: remote, cache, stored: false };
+      return { archive: remote, metadata: await remote.getMetadata(), cache, stored: false };
     } catch (_) {
       // Static hosts can return a complete response instead of an HTTP range.
       const response = await downloadArchive();
-      return { archive: await fromBlob(await response.blob()), cache, stored: false };
+      const archive = await fromBlob(await response.blob());
+      return { archive, metadata: await archive.getMetadata(), cache, stored: false };
     }
   }
 
@@ -212,8 +213,7 @@
     locationSelect.disabled = reset.disabled = false;
     notify("Memuat data proyek…");
     try {
-      const { archive, cache, stored } = await openArchive();
-      const metadata = await archive.getMetadata();
+      const { archive, metadata, cache, stored } = await openArchive();
       if (!metadata.vector_layers?.some(layer => layer.id === "locations")) throw new Error("Missing locations layer");
       addProjects(archive, metadata);
       if (!tileFailed) notify("");
@@ -228,7 +228,8 @@
             save.textContent = "Menyimpan…";
             try {
               const response = await downloadArchive();
-              await fromBlob(await response.clone().blob());
+              const copy = await fromBlob(await response.clone().blob());
+              await copy.getMetadata();
               await cache.put(archiveUrl, response);
               save.textContent = "Tersimpan di browser";
               notify("Data proyek akan dibaca dari penyimpanan browser saat halaman dibuka kembali.");

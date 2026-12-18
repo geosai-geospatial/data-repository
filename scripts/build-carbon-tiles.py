@@ -58,6 +58,40 @@ def add_feature(layer, geometry, properties):
     layer.CreateFeature(feature)
 
 
+def polygon_parts(geometry):
+    if geometry is None or geometry.IsEmpty():
+        return
+    kind = geometry.GetGeometryName()
+    if kind == "POLYGON":
+        yield geometry
+    elif kind in ("MULTIPOLYGON", "GEOMETRYCOLLECTION"):
+        for index in range(geometry.GetGeometryCount()):
+            yield from polygon_parts(geometry.GetGeometryRef(index))
+
+
+def repair_boundary(geometry):
+    if geometry.IsValid():
+        return ogr.ForceToMultiPolygon(geometry.Clone())
+    for options in (["METHOD=STRUCTURE", "KEEP_COLLAPSED=NO"], ["METHOD=LINEWORK"]):
+        try:
+            repaired = geometry.MakeValid(options)
+        except RuntimeError:
+            continue
+        boundary = ogr.Geometry(ogr.wkbMultiPolygon)
+        for polygon in polygon_parts(repaired):
+            boundary.AddGeometry(polygon)
+        if not boundary.IsEmpty():
+            return boundary
+    return None
+
+
+def approximate_location(geometry):
+    min_x, max_x, min_y, max_y = geometry.GetEnvelope()
+    point = ogr.Geometry(ogr.wkbPoint)
+    point.AddPoint_2D((min_x + max_x) / 2, (min_y + max_y) / 2)
+    return point
+
+
 def populate(inputs, staged):
     wgs84 = osr.SpatialReference()
     wgs84.ImportFromEPSG(4326)
@@ -102,13 +136,18 @@ def populate(inputs, staged):
                     if column and feature.IsFieldSetAndNotNull(column)
                 }
                 if geometry_type in ("POLYGON", "MULTIPOLYGON"):
-                    if not geometry.IsValid():
-                        geometry = geometry.MakeValid(["METHOD=STRUCTURE", "KEEP_COLLAPSED=NO"])
-                    if geometry.IsEmpty() or geometry.GetGeometryName() not in ("POLYGON", "MULTIPOLYGON"):
-                        raise ValueError(f"Could not repair boundary for {props}")
+                    boundary = repair_boundary(geometry)
+                    if boundary is None:
+                        props["geometry_kind"] = "point"
+                        add_feature(locations, approximate_location(geometry), props)
+                        print(f"Using an approximate location for unrecoverable boundary: {props}", flush=True)
+                        continue
                     props["geometry_kind"] = "boundary"
-                    add_feature(locations, geometry.PointOnSurface(), props)
-                    add_feature(boundaries, ogr.ForceToMultiPolygon(geometry), props)
+                    point = boundary.PointOnSurface()
+                    if point.IsEmpty():
+                        point = approximate_location(boundary)
+                    add_feature(locations, point, props)
+                    add_feature(boundaries, boundary, props)
                 elif geometry_type in ("POINT", "MULTIPOINT"):
                     props["geometry_kind"] = "point"
                     points = [geometry] if geometry_type == "POINT" else [
@@ -117,7 +156,9 @@ def populate(inputs, staged):
                     for point in points:
                         add_feature(locations, point, props)
                 else:
-                    raise ValueError(f"Unexpected {geometry_type} for {props}")
+                    props["geometry_kind"] = "point"
+                    add_feature(locations, approximate_location(geometry), props)
+                    print(f"Using an approximate location for {geometry_type}: {props}", flush=True)
         print(f"Processed {path.name}", flush=True)
 
     dataset.CommitTransaction()

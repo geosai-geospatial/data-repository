@@ -1,6 +1,6 @@
 # Proyek Karbon 3D
 
-[Zenodo v1](https://doi.org/10.5281/zenodo.11459391) menyediakan enam GeoPackage. Skrip memeriksa checksum MD5 dari Zenodo, menggunakan geometri aktif setiap record dan mengambil atribut ringkas untuk popup. Geometri poligon digeneralisasi ke vector tile hingga zoom 11. Titik sumber tetap ditampilkan sebagai lokasi perkiraan.
+[Zenodo v1](https://doi.org/10.5281/zenodo.11459391) menyediakan enam GeoPackage. Skrip memeriksa checksum MD5 dari Zenodo, menggunakan geometri aktif setiap record dan mengambil atribut ringkas untuk popup. Geometri poligon digeneralisasi ke vector tile hingga zoom 11. Titik sumber ditampilkan sebagai lokasi perkiraan. Jika poligon rusak, skrip mempertahankan bagian poligon yang berhasil diperbaiki. Jika batas tidak bisa dipulihkan, skrip menampilkan titik tengah kotak pembatasnya sebagai lokasi perkiraan dan mencatat ID proyek dalam log.
 
 Gunakan Python 3 dengan GDAL 3.8+ yang menyertakan driver PMTiles.
 

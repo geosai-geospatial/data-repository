@@ -221,6 +221,7 @@
       bounds: L.latLngBounds(projection.bounds),
       description: "GeoTIFF · " + number.format(info.width) + " × " + number.format(info.height) + " piksel",
       color: "#556878",
+      file,
     };
   }
 
@@ -237,12 +238,24 @@
   function refreshAnalysis(preferred = $("source").value) {
     $("source").replaceChildren();
     [...layers.values()].reverse().forEach((layer) => {
-      if (layer.features) $("source").add(new Option(layer.name, layer.id));
+      if (!layer.features) return;
+      const option = new Option(portal.shortLayerName(layer.name), layer.id);
+      option.title = layer.name;
+      option.setAttribute("aria-label", layer.name);
+      $("source").add(option);
     });
     if (layers.get(preferred)?.features) $("source").value = preferred;
+    updateSourceTitle();
+    portal.refreshLayers();
     $("analysis").hidden = !$("source").options.length;
     $("analysis-empty").hidden = !$("analysis").hidden;
   }
+
+  function updateSourceTitle() {
+    $("source").title = layers.get($("source").value)?.name || "";
+  }
+
+  $("source").addEventListener("change", updateSourceTitle);
 
   function addLayer(name, data, selectSource = true) {
     const id = String(++nextId);
@@ -360,7 +373,11 @@
 
   $("open").addEventListener("click", () => $("files").click());
   async function importFiles(files) {
-    if (busy || !files.length) return;
+    if (!files.length) return;
+    if (busy) {
+      status("Peta sedang memproses data. Coba tambahkan file lagi setelah selesai.", true);
+      return;
+    }
     setBusy(true);
     try {
       await addFiles(files);
@@ -418,7 +435,6 @@
   $("operation").addEventListener("change", () => {
     const buffering = $("operation").value === "buffer";
     $("distance-label").hidden = !buffering;
-    $("distance").hidden = !buffering;
     $("distance").disabled = !buffering;
     $("operation-help").textContent = buffering
       ? "Buat zona pada jarak tertentu di sekeliling fitur."
@@ -450,5 +466,11 @@
     } finally {
       setBusy(false);
     }
+  });
+
+  const portal = window.initWorkspacePortal({
+    layers,
+    addFiles: importFiles,
+    showMap: () => map.invalidateSize({ pan: false }),
   });
 })();

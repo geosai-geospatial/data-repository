@@ -63,27 +63,19 @@ svg { flex: none; }
 }
 .logo small { display: block; font-size: 11px; font-weight: 500; color: var(--subtle); letter-spacing: 0.02em; line-height: 1.1; }
 .nav { display: flex; align-items: center; gap: 4px; }
-.nav a, .nav-tools-toggle, .nav-toggle {
+.nav a, .nav-toggle {
   padding: 8px 12px; border-radius: 8px; color: var(--muted);
   font: 500 15px/1.5 "Inter", system-ui, sans-serif;
 }
-.nav-toggle, .nav-tools-toggle {
+.nav-toggle {
   display: inline-flex; align-items: center; gap: 8px;
   border: 0; background: transparent; cursor: pointer;
 }
 .nav-toggle { display: none; }
-.nav a:hover, .nav-tools-toggle:hover { background: var(--bg); text-decoration: none; color: var(--text); }
-.nav a[aria-current], .nav-tools-toggle.active, .nav-tools-toggle[aria-expanded="true"] {
+.nav a:hover { background: var(--bg); text-decoration: none; color: var(--text); }
+.nav a[aria-current] {
   color: var(--brand); background: var(--brand-soft);
 }
-.nav-tools { position: relative; }
-.nav-tools-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-.nav-tools-panel {
-  position: absolute; top: calc(100% + 8px); left: 0; min-width: 210px; padding: 6px;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); box-shadow: var(--shadow-lg);
-}
-.nav-tools-panel a { display: block; }
 .nav a.nav-cta { background: var(--brand); color: #fff; margin-left: 8px; }
 .nav a.nav-cta:hover { background: var(--brand-dark); color: #fff; }
 
@@ -101,13 +93,7 @@ svg { flex: none; }
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); box-shadow: var(--shadow-lg);
   }
-  .nav a, .nav-tools-toggle { display: flex; align-items: center; min-height: 44px; }
-  .nav-tools-toggle { width: 100%; justify-content: space-between; text-align: left; }
-  .nav-tools-panel {
-    position: static; margin: 0 0 4px 12px; padding: 0 0 0 6px;
-    min-width: 0; border: 0; border-left: 2px solid var(--brand-soft);
-    border-radius: 0; box-shadow: none;
-  }
+  .nav a { display: flex; align-items: center; min-height: 44px; }
   .nav a.nav-cta { justify-content: center; margin: 6px 0 0; }
 }
 

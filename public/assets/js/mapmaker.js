@@ -72,7 +72,7 @@
       $("mm-options").hidden = false;
       draw().then(function () {
         // One column (phones): the preview is below the form, so bring it into view.
-        if (window.matchMedia("(max-width: 860px)").matches) $("mm-canvas-wrap").scrollIntoView({ behavior: "smooth", block: "center" });
+        if (window.matchMedia("(max-width: 860px)").matches && $("maker").getClientRects().length) $("mm-canvas-wrap").scrollIntoView({ behavior: "smooth", block: "center" });
       });
     }).catch(function (err) {
       status(explain(err), true);
@@ -132,7 +132,7 @@
     return String(s).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "peta";
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function init() {
     $("mm-canvas").classList.add("empty");
 
     $("mm-file").addEventListener("change", function () {
@@ -191,6 +191,7 @@
 
     $("mm-share").addEventListener("click", function () {
       var btn = this, url = location.href.split(/[?#]/)[0];
+      if ($("maker").closest(".gis-tool-view")) url += "#alat-cetak";
       var text = "Buat peta dari GeoJSON gratis, langsung di browser:";
       if (navigator.share) {
         navigator.share({ title: document.title, text: text, url: url }).catch(function () {});
@@ -203,5 +204,7 @@
       if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { window.prompt("Salin tautan:", url); });
       else window.prompt("Salin tautan:", url);
     });
-  });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();

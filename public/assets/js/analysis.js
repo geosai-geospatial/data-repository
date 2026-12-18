@@ -139,6 +139,8 @@
     "-1": "Cold spot, 90%", "-2": "Cold spot, 95%", "-3": "Cold spot, 99%",
   };
   var map = L.map("an-map", { center: [-2.5, 118], zoom: 4, maxZoom: 22, zoomSnap: 0.5, preferCanvas: true });
+  var host = $("analysis").closest(".gis-tool-view");
+  if (host) host.addEventListener("gis:shown", function () { map.invalidateSize({ pan: false }); });
   var renderer = L.canvas({ padding: 0.5 });
   var bases = {
     "OpenStreetMap": L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -672,7 +674,7 @@
       var secs = (Date.now() - t0) / 1000;
       status(secs >= 2 ? "Selesai dalam " + fmt(secs, 1) + " detik." : "");
       $("an-name").value = (state.a.name.replace(/\.[^.]+$/, "") + "_" + op).slice(0, 80);
-      if (window.matchMedia("(max-width: 860px)").matches) $("an-result").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (window.matchMedia("(max-width: 860px)").matches && $("analysis").getClientRects().length) $("an-result").scrollIntoView({ behavior: "smooth", block: "start" });
       // Only the kind of analysis is counted, never the file or its contents.
       track("analisis-spasial/" + op, "Analisis spasial: " + OP_NAMES[op]);
     }).catch(function (err) {
@@ -801,7 +803,7 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function init() {
     // Start the worker now, so its scripts are loaded before any file is
     // picked (the analysis then also works with the internet off).
     ask("limit", { env: deviceEnv() }).then(function (limit) {
@@ -850,10 +852,29 @@
         status(explain(err), true);
       }).then(function () { btn.disabled = false; });
     });
+    if (host) {
+      var add = document.createElement("button");
+      add.type = "button";
+      add.className = "btn btn-email";
+      add.textContent = "Tambahkan ke peta";
+      $("an-save").after(add);
+      add.addEventListener("click", function () {
+        if (busy || !state.last) return;
+        add.disabled = true;
+        ask("write", { format: "geojson", name: $("an-name").value.trim() || "hasil_analisis" }).then(function (out) {
+          var file = new File([out.blob], out.filename, { type: out.blob.type });
+          host.dispatchEvent(new CustomEvent("gis:add-file", { bubbles: true, detail: file }));
+        }).catch(function (err) {
+          status(explain(err), true);
+        }).then(function () { add.disabled = false; });
+      });
+    }
     $("an-table").addEventListener("click", function () {
       if (!state.last) return;
       download(new Blob([csvTables()], { type: "text/csv" }), (state.a.name.replace(/\.[^.]+$/, "") + "_" + state.last.op + "_tabel.csv").slice(0, 90));
     });
     syncForm();
-  });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();

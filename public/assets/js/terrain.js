@@ -67,6 +67,8 @@
     return;
   }
 
+  const host = document.getElementById("terrain-viewer").closest(".gis-tool-view");
+  if (host) host.addEventListener("gis:shown", () => map.resize());
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
   map.on("error", (event) => {

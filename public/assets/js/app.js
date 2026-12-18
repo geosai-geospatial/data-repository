@@ -54,6 +54,7 @@
   // ---------- Shared layout ----------
   function renderNavigation(header, page, logo) {
     var tools = [
+      ["workspace", "ruang-gis.html", "Ruang GIS"],
       ["mapmaker", "buat-peta.html", "Buat Peta"],
       ["terrain", "medan-3d.html", "Peta Medan 3D"],
       ["converter", "konversi-data.html", "Konversi Data"],

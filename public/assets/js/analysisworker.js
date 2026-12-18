@@ -75,6 +75,12 @@ self.onmessage = function (e) {
         layers[msg.slot] = d;
         return describeLayer(d);
       });
+    } else if (msg.cmd === "preview") {
+      // Workspace imports are independent of the analysis page's saved layers.
+      job = GeoConvert.read(msg.files, msg.options).then(describeLayer);
+    } else if (msg.cmd === "quick") {
+      var result = GeoStats.run(msg.op, { a: msg.features }, msg.params);
+      job = Promise.resolve({ report: result.report, draw: drawable(result) });
     } else if (msg.cmd === "run") {
       job = Promise.resolve(run(msg.op, msg.params));
     } else if (msg.cmd === "write") {

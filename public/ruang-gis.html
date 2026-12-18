@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; base-uri 'self'">
+<meta name="theme-color" content="#0f5e4b">
+<meta name="description" content="Buka data spasial, ganti peta dasar, ukur fitur, dan buat buffer langsung di browser dengan GeoSAI.">
+<title>Ruang GIS — GeoSAI</title>
+<link rel="icon" href="assets/img/logo-geosai.webp">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/css/workspace.css">
+<script src="assets/vendor/leaflet/leaflet.js" defer></script>
+<script src="assets/js/config.js" defer></script>
+<script src="assets/js/app.js" defer></script>
+<script src="assets/js/staticmap.js" defer></script>
+<script src="assets/js/geotiff.js" defer></script>
+<script src="assets/js/workspace.js" defer></script>
+</head>
+<body data-page="workspace">
+<a href="#workspace" class="skip-link">Ke ruang kerja</a>
+<header class="site-header" id="site-header"></header>
+<main id="workspace" class="gis">
+  <header class="gis-intro">
+    <div>
+      <h1>Ruang GIS</h1>
+      <p>Buka data, jelajahi peta, dan coba analisis spasial langsung di browser.</p>
+    </div>
+    <div class="gis-actions">
+      <button type="button" class="gis-primary" id="gis-open">Buka file</button>
+      <button type="button" id="gis-sample">Coba data contoh</button>
+      <input type="file" id="gis-files" multiple hidden
+        accept=".geojson,.json,.zip,.shp,.dbf,.prj,.cpg,.shx,.kml,.kmz,.gpx,.csv,.tif,.tiff">
+    </div>
+  </header>
+
+  <div id="gis-layout" class="gis-layout">
+    <section class="gis-map-panel" aria-labelledby="gis-map-title">
+      <div class="gis-map-tools">
+        <h2 id="gis-map-title">Peta</h2>
+        <div class="gis-actions">
+          <label for="gis-basemap">Peta dasar</label>
+          <select id="gis-basemap">
+            <option value="osm">Jalan · OpenStreetMap</option>
+            <option value="satellite">Satelit · Esri</option>
+            <option value="outline">Batas negara</option>
+            <option value="none">Tanpa peta dasar</option>
+          </select>
+          <button type="button" id="gis-fit" title="Tampilkan semua lapisan yang terlihat">Tampilkan semua</button>
+        </div>
+      </div>
+      <div class="gis-map-wrap">
+        <div id="gis-map" role="region" aria-label="Peta interaktif"></div>
+        <div class="gis-drop" id="gis-drop" aria-hidden="true" hidden>Jatuhkan file untuk menambah lapisan</div>
+      </div>
+      <div class="gis-map-footer">
+        <span id="gis-status" role="status">Geser peta atau buka file untuk mulai.</span>
+        <span id="gis-coordinates" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <aside class="gis-sidebar" aria-label="Lapisan dan alat">
+      <section class="gis-section" aria-labelledby="gis-layers-title">
+        <h2 id="gis-layers-title">Lapisan</h2>
+        <p class="gis-note" id="gis-empty">File yang dibuka akan muncul di sini. Coba contoh 37 kota di Indonesia untuk mulai.</p>
+        <ul class="gis-layers" id="gis-layers"></ul>
+        <p class="gis-note gis-formats">GeoJSON, shapefile ZIP, KML/KMZ, GPX, CSV berkoordinat, GeoTIFF.</p>
+      </section>
+
+      <details class="gis-section gis-tools" open>
+        <summary>Analisis cepat</summary>
+        <p class="gis-note" id="gis-analysis-empty">Tambahkan data vektor untuk mengukur fitur atau membuat zona buffer.</p>
+        <form id="gis-analysis" hidden>
+          <label for="gis-source">Lapisan sumber</label>
+          <select id="gis-source"></select>
+          <label for="gis-operation">Alat</label>
+          <select id="gis-operation">
+            <option value="buffer">Buffer</option>
+            <option value="measure">Ukur fitur</option>
+          </select>
+          <p id="gis-operation-help" class="gis-note">Buat zona pada jarak tertentu di sekeliling fitur.</p>
+          <label for="gis-distance" id="gis-distance-label">Jarak buffer (meter)</label>
+          <input type="number" id="gis-distance" value="10000" min="1" max="1000000" required>
+          <button type="submit" class="gis-primary" id="gis-run">Jalankan</button>
+        </form>
+        <p class="gis-note gis-report" id="gis-report" role="status" hidden></p>
+      </details>
+
+      <details class="gis-section gis-tools">
+        <summary>Alat GeoSAI lainnya</summary>
+        <p class="gis-note">Alat terbuka di tab baru.</p>
+        <ul class="gis-links">
+          <li><a href="buat-peta.html" target="_blank" rel="noopener">Buat peta siap cetak</a></li>
+          <li><a href="medan-3d.html" target="_blank" rel="noopener">Peta medan 3D</a></li>
+          <li><a href="konversi-data.html" target="_blank" rel="noopener">Konversi data</a></li>
+          <li><a href="lihat-geotiff.html" target="_blank" rel="noopener">Lihat dan atur band GeoTIFF</a></li>
+          <li><a href="ekstrak-pdf.html" target="_blank" rel="noopener">Ekstrak peta PDF</a></li>
+          <li><a href="analisis-spasial.html" target="_blank" rel="noopener">Analisis spasial lengkap</a></li>
+        </ul>
+      </details>
+      <p class="gis-note gis-privacy">File diproses di perangkat ini. Peta jalan dan satelit meminta ubin peta dari penyedia masing-masing.</p>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

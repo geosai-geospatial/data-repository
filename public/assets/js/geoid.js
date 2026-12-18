@@ -2,6 +2,7 @@
   "use strict";
   const q = id => document.getElementById(id);
   const canvas = q("geoid-canvas"), status = q("geoid-status");
+  const caption = document.querySelector(".geoid-caption");
   const ctx = canvas.getContext("2d");
   if (!ctx) { status.textContent = "Canvas tidak tersedia."; return; }
   const A = 6378137, B = 6356752.314245, E2 = 1 - (B/A)**2;
@@ -58,6 +59,8 @@
   let yaw=-1.05, pitch=-.24, zoom=1, exaggeration=12000, opacity=.15;
   let showE=true, showG=true, showCoast=true, spin=false, frame=0, lastTime=0;
   const pointers=new Map();
+  const MIN_ZOOM=.65, MAX_ZOOM=1.55;
+  const maxUndulation=Math.max(Math.abs(data.min),Math.abs(data.max));
   const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
   const ramp=[[-110,[23,49,139]],[-60,[14,153,202]],[-15,[53,185,133]],[0,[181,211,66]],[40,[249,182,36]],[90,[221,51,38]]];
   function geoidColor(n) {
@@ -75,10 +78,10 @@
     const u=cy*x+sy*z, v=-sy*x+cy*z;
     return [u,cx*y-sx*v,sx*y+cx*v];
   }
-  function projected(factor, w, h, r) {
+  function projected(factor, w, centerY, r) {
     return points.map(p=>{
       const v=transform(p,factor);
-      return {x:w/2-r*v[0],y:h*.45-r*v[1],z:v[2],v};
+      return {x:w/2-r*v[0],y:centerY-r*v[1],z:v[2],v};
     });
   }
   function shape(path, vertices) {
@@ -122,40 +125,49 @@
     for(let i=0;i<cols;i+=cols/12)line(Array.from({length:rows+1},(_,j)=>j*(cols+1)+i));
     // Silhouette from the projected ellipsoid analytic covariance.
     const yRadius=Math.hypot(Math.cos(pitch)*B/A,Math.sin(pitch))*lastRadius;
-    ctx.beginPath();ctx.ellipse(lastWidth/2,lastHeight*.45,lastRadius,yRadius,0,0,2*Math.PI);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(lastWidth/2,lastCenterY,lastRadius,yRadius,0,0,2*Math.PI);ctx.stroke();
   }
-  let lastRadius=0,lastWidth=0,lastHeight=0;
-  function drawCoast(factor,w,h,r) {
+  let lastRadius=0,lastWidth=0,lastCenterY=0;
+  function drawCoast(factor,w,centerY,r) {
     ctx.beginPath();
     for(const line of coastLines){
       let pen=false;
       for(const p of line){
         const [x,y,z]=transform(p,factor);
         if(z<.035){pen=false;continue;}
-        const px=w/2-r*x,py=h*.45-r*y;
+        const px=w/2-r*x,py=centerY-r*y;
         if(pen)ctx.lineTo(px,py);else ctx.moveTo(px,py);
         pen=true;
       }
     }
     ctx.strokeStyle="rgba(7,24,31,.88)";ctx.lineWidth=1.05;ctx.lineJoin="round";ctx.stroke();
   }
-  function paint(w,h) {
-    const r=Math.min(w*.34,h*.32)*zoom;
-    lastRadius=r;lastWidth=w;lastHeight=h;
+  function paint(w,h,box) {
+    // Fit the entire globe inside the usable viewport, clear of the text overlays.
+    const pad=Math.min(16,w*.05,h*.05);
+    const top=Math.max(pad,status.getBoundingClientRect().bottom-box.top+pad);
+    const bottom=Math.min(h-pad,caption.getBoundingClientRect().top-box.top-pad);
+    const centerY=(top+bottom)/2;
+    // Bound the deformed radius for every rotation, including interpolated coastlines.
+    const outerScale=1+(showG?maxUndulation*Math.abs(exaggeration)/A:0);
+    const fit=Math.max(0,Math.min(w/2-pad,(bottom-top)/2))/outerScale;
+    const r=fit*zoom/MAX_ZOOM;
+    lastRadius=r;lastWidth=w;lastCenterY=centerY;
     ctx.clearRect(0,0,w,h);
-    if(showG)drawSurface(projected(exaggeration,w,h,r),true);
+    if(r<=0)return;
+    if(showG)drawSurface(projected(exaggeration,w,centerY,r),true);
     if(showE){
-      const ellipse=projected(0,w,h,r);
+      const ellipse=projected(0,w,centerY,r);
       if(!showG)drawSurface(ellipse,false);
       else {
         // Tint the whole reference ellipsoid uniformly, then show its grid.
         const yRadius=Math.hypot(Math.cos(pitch)*B/A,Math.sin(pitch))*r;
-        ctx.beginPath();ctx.ellipse(w/2,h*.45,r,yRadius,0,0,2*Math.PI);
+        ctx.beginPath();ctx.ellipse(w/2,centerY,r,yRadius,0,0,2*Math.PI);
         ctx.fillStyle="rgba(67,161,221,"+(opacity*.65)+")";ctx.fill();
       }
       drawGrid(ellipse);
     }
-    if(showCoast&&(showG||showE))drawCoast(showG?exaggeration:0,w,h,r);
+    if(showCoast&&(showG||showE))drawCoast(showG?exaggeration:0,w,centerY,r);
   }
   function render(time) {
     frame=0;
@@ -166,7 +178,7 @@
     if(w>0&&h>0){
       const pw=Math.round(w*dpr),ph=Math.round(h*dpr);
       if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
-      ctx.setTransform(dpr,0,0,dpr,0,0);paint(w,h);
+      ctx.setTransform(dpr,0,0,dpr,0,0);paint(w,h,box);
     }
     if(spin)requestDraw();
   }
@@ -177,14 +189,14 @@
     const other=[...pointers].find(([id])=>id!==e.pointerId);
     if(other){
       const p=other[1],before=Math.hypot(old.x-p.x,old.y-p.y),after=Math.hypot(e.clientX-p.x,e.clientY-p.y);
-      if(before>0)zoom=clamp(zoom*after/before,.65,1.55);
+      if(before>0)zoom=clamp(zoom*after/before,MIN_ZOOM,MAX_ZOOM);
     }else{yaw+=(e.clientX-old.x)*.012;pitch=clamp(pitch+(e.clientY-old.y)*.012,-1.55,1.55);}
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});requestDraw();
   });
   for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,e=>pointers.delete(e.pointerId));
-  canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.65,1.55);requestDraw();},{passive:false});
+  canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),MIN_ZOOM,MAX_ZOOM);requestDraw();},{passive:false});
   canvas.addEventListener("keydown",e=>{
-    const actions={ArrowLeft:()=>yaw-=.12,ArrowRight:()=>yaw+=.12,ArrowUp:()=>pitch=clamp(pitch-.12,-1.55,1.55),ArrowDown:()=>pitch=clamp(pitch+.12,-1.55,1.55),"+":()=>zoom=clamp(zoom*1.1,.65,1.55),"-":()=>zoom=clamp(zoom/1.1,.65,1.55)};
+    const actions={ArrowLeft:()=>yaw-=.12,ArrowRight:()=>yaw+=.12,ArrowUp:()=>pitch=clamp(pitch-.12,-1.55,1.55),ArrowDown:()=>pitch=clamp(pitch+.12,-1.55,1.55),"+":()=>zoom=clamp(zoom*1.1,MIN_ZOOM,MAX_ZOOM),"-":()=>zoom=clamp(zoom/1.1,MIN_ZOOM,MAX_ZOOM)};
     if(actions[e.key]){e.preventDefault();actions[e.key]();requestDraw();}
   });
   q("exaggeration").oninput=function(){exaggeration=+this.value;q("exaggeration-out").textContent=exaggeration.toLocaleString("id-ID")+"×";requestDraw();};
@@ -198,7 +210,10 @@
   q("spin").onchange=function(){spin=this.checked;lastTime=0;requestDraw();};
   q("reset-view").onclick=function(){yaw=-1.05;pitch=-.24;zoom=1;requestDraw();};
   q("side-view").onclick=function(){yaw=Math.PI/2;pitch=0;zoom=1;requestDraw();};
-  if(window.ResizeObserver)new ResizeObserver(requestDraw).observe(canvas);
+  if(window.ResizeObserver){
+    const observer=new ResizeObserver(requestDraw);
+    for(const element of [canvas,status,caption])observer.observe(element);
+  }
   else window.addEventListener("resize",requestDraw);
   status.textContent="EGM96 · data NGA · grid 2°";
   requestDraw();

@@ -1,0 +1,172 @@
+"""Build the GeoSAI carbon-project vector archive from GeoPackage or GeoParquet."""
+
+import argparse
+import hashlib
+import shutil
+import tempfile
+import urllib.request
+from pathlib import Path
+
+from osgeo import gdal, ogr, osr
+
+SOURCE = "https://zenodo.org/records/11459391"
+FILES = {
+    "africa.gpkg": "2439862b32fbc970216a297e059a0807",
+    "asia.gpkg": "aca320949f0619dcc0a891ab969c0f1e",
+    "europe.gpkg": "62072c662a9e0d95a22f007977a65a91",
+    "north_america.gpkg": "f041c5b148b0a8bdae7a31b8a43e43d7",
+    "oceania.gpkg": "b35ed71dd5b9dc08aec21afe77cd0bae",
+    "south_america.gpkg": "4871b166c0b3e246ce7d6af4df36b28e",
+}
+FIELDS = {
+    "project_id": ("projectid", "projid", "id"),
+    "name": ("projectname", "projname", "name"),
+    "category": ("projecttype", "projtype", "category", "type"),
+    "country": ("country",),
+    "registry": ("registryname", "registry"),
+    "methodology": ("methodology",),
+}
+
+
+def normalized(text):
+    return "".join(char for char in text.lower() if char.isalnum())
+
+
+def download_files(folder):
+    for filename, checksum in FILES.items():
+        path = folder / filename
+        print(f"Downloading {filename}", flush=True)
+        request = urllib.request.Request(f"{SOURCE}/files/{filename}?download=1")
+        with urllib.request.urlopen(request, timeout=90) as remote, path.open("wb") as local:
+            shutil.copyfileobj(remote, local)
+        with path.open("rb") as local:
+            if hashlib.file_digest(local, "md5").hexdigest() != checksum:
+                raise ValueError(f"Checksum mismatch for {filename}")
+        yield path
+
+
+def add_feature(layer, geometry, properties):
+    feature = ogr.Feature(layer.GetLayerDefn())
+    feature.SetGeometry(geometry)
+    for key, value in properties.items():
+        feature.SetField(key, value)
+    layer.CreateFeature(feature)
+
+
+def populate(inputs, staged):
+    wgs84 = osr.SpatialReference()
+    wgs84.ImportFromEPSG(4326)
+    wgs84.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
+    dataset = ogr.GetDriverByName("GPKG").CreateDataSource(str(staged))
+    locations = dataset.CreateLayer("locations", wgs84, ogr.wkbPoint)
+    boundaries = dataset.CreateLayer("boundaries", wgs84, ogr.wkbMultiPolygon)
+    for layer in (locations, boundaries):
+        for field in (*FIELDS, "geometry_kind"):
+            layer.CreateField(ogr.FieldDefn(field, ogr.OFTString))
+
+    dataset.StartTransaction()
+    for path in inputs:
+        source = gdal.OpenEx(str(path), gdal.OF_VECTOR)
+        for layer in source:
+            if not layer.GetLayerDefn().GetGeomFieldCount():
+                continue
+            columns = {normalized(field.GetName()): field.GetName() for field in layer.schema}
+            field_map = {
+                field: next((columns[alias] for alias in aliases if alias in columns), None)
+                for field, aliases in FIELDS.items()
+            }
+            if not field_map["project_id"] and not field_map["name"]:
+                raise ValueError(f"Unrecognized project fields in {path.name}/{layer.GetName()}: {list(columns)}")
+            crs = layer.GetSpatialRef()
+            if crs is None:
+                raise ValueError(f"Missing CRS in {path.name}/{layer.GetName()}")
+            crs.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
+            transform = osr.CoordinateTransformation(crs, wgs84)
+            for feature in layer:
+                geometry = feature.GetGeometryRef()
+                if geometry is None or geometry.IsEmpty():
+                    continue
+                geometry = geometry.Clone()
+                geometry.FlattenTo2D()
+                geometry.Transform(transform)
+                geometry_type = geometry.GetGeometryName()
+                props = {
+                    field: feature.GetFieldAsString(column).strip()
+                    for field, column in field_map.items()
+                    if column and feature.IsFieldSetAndNotNull(column)
+                }
+                if geometry_type in ("POLYGON", "MULTIPOLYGON"):
+                    if not geometry.IsValid():
+                        geometry = geometry.MakeValid(["METHOD=STRUCTURE", "KEEP_COLLAPSED=NO"])
+                    if geometry.IsEmpty() or geometry.GetGeometryName() not in ("POLYGON", "MULTIPOLYGON"):
+                        raise ValueError(f"Could not repair boundary for {props}")
+                    props["geometry_kind"] = "boundary"
+                    add_feature(locations, geometry.PointOnSurface(), props)
+                    add_feature(boundaries, ogr.ForceToMultiPolygon(geometry), props)
+                elif geometry_type in ("POINT", "MULTIPOINT"):
+                    props["geometry_kind"] = "point"
+                    points = [geometry] if geometry_type == "POINT" else geometry
+                    for point in points:
+                        add_feature(locations, point, props)
+                else:
+                    raise ValueError(f"Unexpected {geometry_type} for {props}")
+        print(f"Processed {path.name}", flush=True)
+
+    dataset.CommitTransaction()
+    counts = (locations.GetFeatureCount(), boundaries.GetFeatureCount())
+    dataset = None
+    if not counts[0]:
+        raise ValueError("No project locations were imported")
+    return counts
+
+
+def build(output, inputs, fetch):
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="carbon-input-") as scratch, tempfile.TemporaryDirectory(
+        prefix="carbon-output-", dir=output.parent
+    ) as destination:
+        scratch = Path(scratch)
+        archive = Path(destination) / output.name
+        staged = scratch / "projects.gpkg"
+        locations, boundaries = populate(download_files(scratch) if fetch else inputs, staged)
+        layers = ["locations", "boundaries"] if boundaries else ["locations"]
+        result = gdal.VectorTranslate(
+            str(archive),
+            str(staged),
+            format="PMTiles",
+            layers=layers,
+            datasetCreationOptions=[
+                "NAME=GeoSAI Carbon Projects",
+                "MINZOOM=0",
+                "MAXZOOM=11",
+                "SIMPLIFICATION=2",
+                "SIMPLIFICATION_MAX_ZOOM=1",
+                'CONF={"boundaries":{"minzoom":3}}',
+            ],
+        )
+        result = None
+        check = gdal.OpenEx(str(archive), gdal.OF_VECTOR)
+        if {layer.GetName() for layer in check} != set(layers):
+            raise ValueError("PMTiles archive is missing a vector layer")
+        check = None
+        archive.replace(output)
+        print(f"{locations} locations, {boundaries} boundaries, {output.stat().st_size:,} bytes", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--zenodo", action="store_true", help="Download and verify all six files from Zenodo v1")
+    parser.add_argument("inputs", nargs="*", type=Path)
+    args = parser.parse_args()
+    if args.output.suffix.lower() != ".pmtiles" or args.zenodo == bool(args.inputs):
+        parser.error("Provide a .pmtiles output and either --zenodo or local GeoPackage/GeoParquet input files")
+    gdal.UseExceptions()
+    ogr.UseExceptions()
+    if gdal.GetDriverByName("PMTiles") is None:
+        raise RuntimeError("This GDAL build does not include the PMTiles driver")
+    build(args.output, args.inputs, args.zenodo)
+
+
+if __name__ == "__main__":
+    main()

@@ -3,6 +3,14 @@ name: Deploy site to GitHub Pages
 on:
   push:
     branches: [main, claude/vibrant-clarke-y6qm5s]
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/pages.yml
+      - scripts/build-carbon-tiles.py
+      - public/proyek-karbon.html
+      - public/assets/js/carbon.js
+      - public/assets/css/carbon.css
   workflow_dispatch:
 
 permissions:
@@ -12,28 +20,59 @@ permissions:
 
 # Admin saves can come in quick succession; only the newest one needs to deploy.
 concurrency:
-  group: pages
+  group: pages-${{ github.event.pull_request.number || 'production' }}
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Check datasets.json
         run: node scripts/validate-datasets.js
+      - uses: actions/cache@v4
+        id: carbon-tiles
+        with:
+          path: public/assets/data/carbon-projects-zenodo-v1.pmtiles
+          key: carbon-zenodo-11459391-${{ hashFiles('scripts/build-carbon-tiles.py') }}
+      - name: Install GDAL
+        if: steps.carbon-tiles.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gdal-bin python3-gdal
+      - name: Convert Zenodo GeoPackages to PMTiles
+        if: steps.carbon-tiles.outputs.cache-hit != 'true'
+        run: |
+          /usr/bin/python3 scripts/build-carbon-tiles.py --zenodo \
+            --output public/assets/data/carbon-projects-zenodo-v1.pmtiles
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: carbon-projects-pmtiles
+          path: public/assets/data/carbon-projects-zenodo-v1.pmtiles
+          if-no-files-found: error
+          compression-level: 0
       # Pages lets browsers cache files for 10 minutes. Tag script and style
       # URLs with the commit, so a reloaded page never runs last deploy's JS.
       - name: Version asset URLs
         run: sed -i -E "s#(assets/(js|css)/[a-z]+\.(js|css))\"#\1?v=${GITHUB_SHA::8}\"#g" public/*.html
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: public
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

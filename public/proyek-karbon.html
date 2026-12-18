@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f9">
+<meta name="description" content="Jelajahi batas dan lokasi proyek karbon berbasis alam di globe 3D GeoSAI.">
+<link rel="icon" href="assets/img/logo-geosai.webp">
+<script src="assets/js/theme.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/carbon.css">
+<title>Proyek Karbon 3D — GeoSAI</title>
+</head>
+<body data-page="carbon-projects">
+<a class="skip-link" href="#globe">Langsung ke globe</a>
+<header class="site-header" id="site-header"></header>
+<main class="container carbon-page">
+  <div class="detail-head">
+    <h1>Proyek Karbon 3D</h1>
+    <p class="lead">Jelajahi batas dan lokasi proyek karbon berbasis alam.</p>
+  </div>
+  <section class="carbon-viewer panel" aria-label="Penjelajah proyek karbon">
+    <div class="carbon-tools">
+      <label for="carbon-location">Wilayah</label>
+      <select id="carbon-location" disabled>
+        <option value="world">Global</option>
+        <option value="indonesia">Indonesia</option>
+        <option value="africa">Afrika</option>
+        <option value="asia">Asia</option>
+        <option value="europe">Eropa</option>
+        <option value="northAmerica">Amerika Utara</option>
+        <option value="southAmerica">Amerika Selatan</option>
+        <option value="oceania">Oseania</option>
+      </select>
+      <button id="carbon-reset" type="button" class="btn btn-email" disabled>Atur ulang</button>
+      <button id="carbon-cache" type="button" class="btn btn-email" hidden>Simpan di browser</button>
+    </div>
+    <div class="carbon-stage">
+      <div id="globe" role="region" aria-label="Globe 3D interaktif" aria-describedby="carbon-help"></div>
+      <p id="carbon-status" role="status">Memuat globe…</p>
+      <noscript><p>Aktifkan JavaScript untuk membuka globe.</p></noscript>
+    </div>
+    <div class="carbon-info">
+      <ul class="carbon-legend" aria-label="Legenda">
+        <li><i class="carbon-boundary"></i> Batas proyek</li>
+        <li><i class="carbon-location"></i> Penanda batas dari jauh</li>
+        <li><i class="carbon-point"></i> Lokasi perkiraan</li>
+      </ul>
+      <p id="carbon-help">Geser untuk memutar, cubit atau gulir untuk memperbesar, lalu pilih proyek untuk membaca detail.</p>
+    </div>
+  </section>
+  <p class="carbon-credit">Sumber data <a href="https://doi.org/10.5281/zenodo.11459391">Karnik dkk. (2024), Zenodo v1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Geometri disederhanakan per tingkat zoom. Peta menampilkan geometri proyek yang tersedia di arsip sumber.</p>
+</main>
+<footer class="site-footer" id="site-footer"></footer>
+<script src="assets/js/config.js" defer></script>
+<script src="assets/js/app.js" defer></script>
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js" defer></script>
+<script src="https://unpkg.com/pmtiles@4.3.0/dist/pmtiles.js" defer></script>
+<script src="assets/js/carbon.js" defer></script>
+</body>
+</html>

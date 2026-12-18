@@ -39,7 +39,7 @@
   font-weight: 600;
 }
 .terrain-toolbar button:not(:disabled), .terrain-toolbar select:not(:disabled) { cursor: pointer; }
-.terrain-toolbar button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: white; }
+.terrain-toolbar button[aria-pressed="true"] { border-color: var(--action); background: var(--action); color: white; }
 .terrain-toolbar button:disabled, .terrain-toolbar select:disabled { opacity: .6; }
 .terrain-modes { gap: 3px; }
 .terrain-stage { position: relative; background: #dae7e2; }
@@ -114,10 +114,12 @@
   padding: 12px;
   border: 2px dashed var(--brand);
   border-radius: 12px;
-  background: rgb(231 243 239 / 90%);
+  background: var(--brand-soft);
   color: var(--brand-ink);
   font-weight: 700;
   text-align: center;
   pointer-events: none;
 }
 .terrain-viewer.is-dragging .terrain-drop-guide { display: grid; }
+
+[data-theme="dark"] #terrain-file-status[data-error="true"] { color:#ffb2b2; }

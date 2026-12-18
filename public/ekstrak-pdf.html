@@ -6,15 +6,13 @@
 <!-- The page may only talk to this site (pdf.js, sample data) and the visit counter, so a picked file cannot be sent anywhere. Basemap tiles are images, not connections. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://geosai.goatcounter.com; form-action 'none'; base-uri 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5e4b'/%3E%3Cpath d='M7 10v14l6-3 6 3 6-3V7l-6 3-6-3z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<script src="assets/js/theme.js"></script>
 <link rel="stylesheet" href="assets/css/style.css">
 <title>Ekstrak Data dari Peta PDF, Gratis — GeoSAI</title>
 <meta name="theme-color" content="#0f5e4b">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Ekstrak data spasial dari peta PDF, gratis — GeoSAI">
+<meta property="og:title" content="Ekstrak peta PDF, gratis — GeoSAI">
 <meta property="og:description" content="Ubah peta PDF (peta risiko, RTRW, tutupan lahan) menjadi data GIS: beri koordinat dari grid peta, lalu ambil garis, poligon per warna legenda, label, dan GeoTIFF. File tidak diunggah.">
 <meta name="description" content="Ekstraktor peta PDF gratis di browser: georeferensi dari grid peta atau GeoPDF, ambil garis dan poligon vektor, ubah warna legenda (mis. kelas risiko) menjadi poligon, dan simpan peta sebagai GeoTIFF. File tidak diunggah dan tidak disimpan oleh GeoSAI.">
 <script data-goatcounter="https://geosai.goatcounter.com/count"
@@ -28,7 +26,7 @@
     <div class="detail-head page-head">
       <span class="kicker">Alat gratis</span>
       <h1>Ekstrak data spasial dari peta PDF</h1>
-      <p class="lead">Peta yang hanya tersedia sebagai PDF (peta risiko bencana, RTRW, tutupan lahan, lampiran izin) bisa dijadikan data GIS lagi: beri koordinat dari grid peta, lalu ambil garis dan poligonnya, ubah warna legenda menjadi poligon per kelas, dan simpan petanya sebagai GeoTIFF.</p>
+      <p class="lead">Georeferensikan PDF, ekstrak garis dan poligon, klasifikasikan warna legenda, dan simpan GeoTIFF.</p>
     </div>
 
     <aside class="privacy-note" aria-labelledby="privacy-short">

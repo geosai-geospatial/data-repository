@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5e4b'/%3E%3Cpath d='M7 10v14l6-3 6 3 6-3V7l-6 3-6-3z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="assets/js/theme.js"></script>
 <link rel="stylesheet" href="assets/css/style.css">
 <title>GeoSAI — Layanan &amp; Data Geospasial Indonesia</title>
 <meta name="theme-color" content="#0f5e4b">
@@ -24,9 +22,9 @@
 <section class="hero">
   <div class="container">
     <div>
-      <span class="eyebrow"><span class="dot"></span>Layanan &amp; data geospasial Indonesia</span>
-      <h1>Jawaban berbasis lokasi untuk keputusan yang penting</h1>
-      <p class="lead">Uji tuntas spasial, penginderaan jauh, analisis proyek karbon, dan pemetaan, didukung data perizinan, kehutanan, perkebunan, dan batas administrasi yang kami kurasi sendiri.</p>
+      <span class="eyebrow"><span class="dot"></span>Geospasial Indonesia</span>
+      <h1>Keputusan berbasis data spasial</h1>
+      <p class="lead">Uji tuntas, penginderaan jauh, analisis karbon, dan pemetaan Indonesia — dengan data terkurasi.</p>
       <div class="hero-actions">
         <a class="btn btn-hero btn-light" href="services.html">Lihat layanan
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -55,9 +53,8 @@
   <div class="container" id="layanan">
     <div class="section-head">
       <div>
-        <span class="kicker">Layanan</span>
-        <h2>Pekerjaan geospasial, dari pertanyaan sampai laporan</h2>
-        <p>Kami menangani analisis yang biasanya butuh tim GIS sendiri, dengan metode tertulis dan data yang bisa ditelusuri.</p>
+        <h2>Layanan geospasial</h2>
+        <p>Metode terdokumentasi dan sumber data yang dapat ditelusuri.</p>
       </div>
       <a class="more-link" href="services.html">Semua layanan
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -72,12 +69,21 @@
     </div>
   </div>
 
+  <section class="container section-gap" id="eksplorasi">
+    <div class="section-head"><div><h2>Eksplorasi Bumi</h2></div></div>
+    <div class="explore-grid">
+      <a class="panel service-teaser" href="orbit-landsat.html"><h3>Orbit Landsat 9</h3><p>Posisi satelit, lintasan, dan siang–malam.</p></a>
+      <a class="panel service-teaser" href="geoid-ellipsoid.html"><h3>Geoid 3D</h3><p>Model gravitasi EGM96 vs. ellipsoid WGS 84.</p></a>
+      <a class="panel service-teaser" href="medan-3d.html"><h3>Medan 3D</h3><p>Eksplorasi relief Indonesia.</p></a>
+    </div>
+  </section>
+
   <div class="container section-gap" id="katalog">
     <div class="section-head">
       <div>
-        <span class="kicker">Katalog data · diperbarui <span id="stat-updated">berkala</span></span>
-        <h2>Pilih dataset yang Anda butuhkan</h2>
-        <p>Buka setiap dataset untuk melihat spesifikasi lengkap, peta cakupan, dan struktur atribut.</p>
+        <span class="kicker">Diperbarui <span id="stat-updated">berkala</span></span>
+        <h2>Katalog dataset</h2>
+        <p>Spesifikasi, cakupan, dan atribut tiap dataset.</p>
       </div>
       <span class="result-count" id="result-count" aria-live="polite"></span>
     </div>
@@ -95,9 +101,8 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="kicker">Cara membeli data</span>
-          <h2>Transparan dari pertanyaan pertama sampai file diterima</h2>
-          <p>Anda menilai kualitas data lebih dulu. Pembayaran dilakukan setelah Anda yakin.</p>
+          <h2>Pemesanan data</h2>
+          <p>Tinjau sampel sebelum pembayaran.</p>
         </div>
       </div>
       <div class="steps-grid">
@@ -112,8 +117,7 @@
   <section class="section alt">
     <div class="container split">
       <div>
-        <span class="kicker">Yang Anda terima</span>
-        <h2 class="h2">Paket data yang langsung bisa dipakai</h2>
+        <h2 class="h2">Paket data</h2>
         <ul class="checklist">
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><strong>File data siap GIS</strong><span>Shapefile atau GeoPackage; GeoJSON, KML, atau proyeksi lain (mis. UTM) atas permintaan.</span></div></li>
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><strong>Kamus atribut</strong><span>Nama kolom, tipe, dan keterangan, sama seperti yang tercantum di halaman dataset.</span></div></li>
@@ -122,8 +126,7 @@
         </ul>
       </div>
       <div>
-        <span class="kicker">Cocok untuk</span>
-        <h2 class="h2">Dipakai untuk pekerjaan yang butuh ketelitian</h2>
+        <h2 class="h2">Aplikasi data</h2>
         <ul class="checklist">
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><strong>Uji tuntas (due diligence)</strong><span>Rantai pasok kayu, pulp, sawit, dan mineral.</span></div></li>
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><strong>Analisis tumpang-tindih perizinan</strong><span>Konsesi tambang, kehutanan, perkebunan, dan kawasan hutan.</span></div></li>
@@ -137,8 +140,8 @@
   <div class="container">
     <div class="cta-band">
       <div>
-        <h2>Punya pertanyaan yang bisa dijawab dengan peta?</h2>
-        <p>Ceritakan kebutuhan Anda, baik analisis, pemantauan, maupun data kustom untuk wilayah tertentu. Konsultasi awal gratis.</p>
+        <h2>Konsultasi geospasial</h2>
+        <p>Analisis, pemantauan, atau data khusus wilayah. Konsultasi awal gratis.</p>
       </div>
       <div class="hero-actions">
         <a class="btn btn-hero btn-light" href="contact.html" data-service="">Konsultasi gratis</a>

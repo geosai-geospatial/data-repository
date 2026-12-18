@@ -3,82 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090e19">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f6f7f9">
 <meta name="description" content="Perkiraan posisi Landsat 9 saat ini dan simulasi lintasan satelit pada globe WGS 84.">
 <title>Orbit Landsat 9 | GeoSAI</title>
+<link rel="icon" href="assets/img/logo-geosai.webp">
+<script src="assets/js/theme.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
 <style>
-  :root{color-scheme:dark;--bg:#090e19;--panel:#0d1523;--border:#263347;--ink:#f3f6ff;--muted:#a6b4ca;--cyan:#94e7ff;--gold:#ffd290;--mint:#86edb8;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-  *{box-sizing:border-box}
-  body{margin:0;background:radial-gradient(ellipse at 38% 0%,#111e30 0%,var(--bg) 56%);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
-  main{max-width:1390px;margin:auto;padding:clamp(20px,4vw,56px)}
-  header{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px}
-  .eyebrow,.overline,dt,.layer label{font:600 11px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-  .eyebrow{color:var(--cyan);margin:0 0 9px}
-  h1{font-size:clamp(34px,5vw,66px);font-weight:650;letter-spacing:-.06em;line-height:1.03;margin:0}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(252px,304px);gap:16px}
-  .viewer,aside{overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--panel)}
-  .topline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border)}
-  .topline button{padding:5px 9px;font-size:12px}
-  .stage{position:relative;background:radial-gradient(ellipse at 47% 47%,#111d31 0%,#080e1a 76%)}
-  canvas{display:block;width:100%;height:clamp(330px,49vw,640px);touch-action:none;cursor:grab}
-  canvas:active{cursor:grabbing}
-  .hint{position:absolute;bottom:12px;left:15px;pointer-events:none;color:var(--muted);font:11px var(--mono)}
-  .controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:13px 16px;border-top:1px solid var(--border)}
-  button,select{background:#152237;border:1px solid #394b63;color:var(--ink);border-radius:7px;padding:8px 11px;font:inherit;cursor:pointer}
-  button:hover,select:hover{background:#203450}
-  :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-  #play{min-width:84px;color:#0c2534;background:var(--cyan);border-color:var(--cyan);font-weight:700}
-  .rate{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
-  .rate select{font-family:var(--mono);font-size:12px}
-  .layer{display:flex;flex-wrap:wrap;align-items:center;gap:13px;margin-left:auto}
-  .layer label{color:var(--ink);display:flex;align-items:center;gap:5px;cursor:pointer}
-  input[type=checkbox]{accent-color:var(--cyan);width:15px;height:15px;margin:0}
-  section{padding:18px 18px 16px}
-  section+section{border-top:1px solid var(--border)}
-  h2{font-size:16px;margin:0 0 12px;letter-spacing:-.015em}
-  dl{margin:0}
-  .position{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .position div{background:#111d2f;border:1px solid #26364c;border-radius:7px;padding:8px 9px}
-  .position dd{color:var(--cyan);font:600 clamp(14px,2vw,19px)/1.4 var(--mono);margin:4px 0 0;white-space:nowrap}
-  .rows div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px}
-  .rows div[hidden]{display:none}
-  .rows dd{margin:0;font:12px var(--mono);text-align:right;white-space:nowrap}
-  p.note{font-size:12px;line-height:1.5;color:var(--muted);margin:12px 0 0}
-  .legend{display:flex;gap:12px 20px;flex-wrap:wrap;color:var(--muted);margin:13px 0;font-size:12px}
-  .legend span{display:flex;align-items:center;gap:7px}
-  .key{display:inline-block;width:18px;border-top:2px solid var(--gold)}
-  .legend [hidden]{display:none}
-  .sun-key{height:9px;border:1px solid #718da9;border-radius:3px;background:linear-gradient(90deg,#69ac9d 50%,#1a2c4b 50%)}
-  .track{border-color:var(--mint)}.grid{border-color:var(--cyan);border-top-style:dashed}.orbit{border-color:var(--gold)}
-  footer{display:flex;gap:8px 14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:14px}
-  a{color:var(--cyan);text-underline-offset:3px}
-  @media(max-width:765px){.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr}section+section{border-top:0}section:nth-child(3){grid-column:1/-1;border-top:1px solid var(--border)}}
-  @media(max-width:490px){main{padding:15px}.controls{gap:10px}.layer{margin-left:0}section{padding:13px}.rows dd{font-size:11px}.position{grid-template-columns:1fr}canvas{height:340px}}
+  .orbit-page{--panel:var(--surface);--ink:var(--text);--cyan:var(--brand);--gold:#a46919;--mint:#177d56;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+  [data-theme="dark"] .orbit-page{--gold:#ffd290;--mint:#86edb8}
+  .orbit-page{padding:40px 0 64px}
+  .orbit-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px}
+  .orbit-eyebrow,.orbit-overline,.orbit-page dt,.orbit-layer label{font:600 11px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .orbit-eyebrow{color:var(--cyan);margin:0 0 9px}
+   .orbit-page h1{font-size:clamp(30px,4vw,48px);font-weight:650;letter-spacing:-.06em;line-height:1.03;margin:0}
+  .orbit-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,304px);gap:16px}
+  .orbit-viewer,.orbit-page aside{overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--panel)}
+  .orbit-topline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border)}
+  .orbit-topline button{padding:5px 9px;font-size:12px}
+  .orbit-stage{position:relative;background:radial-gradient(ellipse at 47% 47%,#111d31 0%,#080e1a 76%)}
+  .orbit-page canvas{display:block;width:100%;height:clamp(330px,49vw,640px);touch-action:none;cursor:grab}
+  .orbit-page canvas:active{cursor:grabbing}
+  .orbit-hint{position:absolute;bottom:12px;left:15px;pointer-events:none;color:#a6b4ca;font:11px var(--mono)}
+  .orbit-controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:13px 16px;border-top:1px solid var(--border)}
+  .orbit-page button,.orbit-page select{background:var(--bg);border:1px solid var(--border);color:var(--ink);border-radius:7px;padding:8px 11px;font:inherit;cursor:pointer}
+  .orbit-page button:hover,.orbit-page select:hover{background:var(--brand-soft)}
+  .orbit-page :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+  #play{min-width:84px;color:#fff;background:var(--action);border-color:var(--action);font-weight:700}
+  .orbit-rate{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+  .orbit-rate select{font-family:var(--mono);font-size:12px}
+  .orbit-layer{display:flex;flex-wrap:wrap;align-items:center;gap:13px;margin-left:auto}
+  .orbit-layer label{color:var(--ink);display:flex;align-items:center;gap:5px;cursor:pointer}
+  .orbit-page input[type=checkbox]{accent-color:var(--cyan);width:15px;height:15px;margin:0}
+  .orbit-page aside section{padding:18px 18px 16px}
+  .orbit-page aside section+section{border-top:1px solid var(--border)}
+   .orbit-page h2{font-size:16px;margin:0 0 12px;letter-spacing:-.015em}
+  .orbit-page dl{margin:0}
+  .orbit-position{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .orbit-position div{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:8px 9px}
+  .orbit-position dd{color:var(--cyan);font:600 clamp(14px,2vw,19px)/1.4 var(--mono);margin:4px 0 0;white-space:nowrap}
+  .orbit-rows div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px}
+  .orbit-rows div[hidden]{display:none}
+  .orbit-rows dd{margin:0;font:12px var(--mono);text-align:right;overflow-wrap:anywhere;min-width:0}
+  p.orbit-note{font-size:12px;line-height:1.5;color:var(--muted);margin:12px 0 0}
+  .orbit-legend{display:flex;gap:12px 20px;flex-wrap:wrap;color:var(--muted);margin:13px 0;font-size:12px}
+  .orbit-legend span{display:flex;align-items:center;gap:7px}
+  .orbit-key{display:inline-block;width:18px;border-top:2px solid var(--gold)}
+  .orbit-legend [hidden]{display:none}
+  .orbit-sun-key{height:9px;border:1px solid #718da9;border-radius:3px;background:linear-gradient(90deg,#69ac9d 50%,#1a2c4b 50%)}
+  .orbit-track{border-color:var(--mint)}.orbit-grid{border-color:var(--cyan);border-top-style:dashed}.orbit-orbit{border-color:var(--gold)}
+  .orbit-sources{display:flex;gap:8px 14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:14px}
+  .orbit-page a{color:var(--cyan);text-underline-offset:3px}
+  @media(max-width:765px){.orbit-layout{grid-template-columns:1fr}.orbit-page aside{display:grid;grid-template-columns:1fr 1fr}.orbit-page aside section+section{border-top:0}.orbit-page aside section:nth-child(3){grid-column:1/-1;border-top:1px solid var(--border)}}
+  @media(max-width:490px){.orbit-page{padding:24px 0 48px}.orbit-controls{gap:10px}.orbit-layer{margin-left:0}.orbit-page aside section{padding:13px}.orbit-rows dd{font-size:11px}.orbit-position{grid-template-columns:1fr}.orbit-page canvas{height:340px}}
+
+  .orbit-page .orbit-viewer,.orbit-page aside{min-width:0}
+  .orbit-page .orbit-position div{min-width:0}
+  .orbit-page .orbit-position dd{font-size:clamp(12px,1.6vw,17px)}
+  .orbit-page .orbit-rows dt{min-width:0;overflow-wrap:anywhere}
+  .orbit-page .orbit-position dd{white-space:normal;overflow-wrap:anywhere}
+  .orbit-page .orbit-layer{margin-left:0}
+  @media(max-width:560px){.orbit-page aside{display:block}.orbit-page aside section+section{border-top:1px solid var(--border)}.orbit-page .orbit-position{grid-template-columns:1fr 1fr}.orbit-page .orbit-layer label{min-height:32px}.orbit-page .orbit-controls select,.orbit-page button{min-height:40px}}
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/satellite.js@6.0.1/dist/satellite.min.js" integrity="sha384-ks/q8WwP74/nmNCaw/3Kj9Iv2xK5DsfHUJx18wEND2nHyRN7wjPfXjJF1Ejyj1lH" crossorigin="anonymous"></script>
 </head>
-<body>
-<main>
-  <header>
-    <div><p class="eyebrow">WGS 84 / EPSG:4326</p><h1>Orbit Landsat 9</h1></div>
-  </header>
-  <div class="layout">
-    <div class="viewer">
-      <div class="topline"><span class="overline">Sudut pandang dari antariksa</span><button id="reset" type="button">Kembalikan tampilan</button></div>
-      <div class="stage">
+<body data-page="orbit-landsat">
+<a class="skip-link" href="#visualisasi">Langsung ke visualisasi</a>
+<header class="site-header" id="site-header"></header>
+<main class="orbit-page"><div class="container" id="visualisasi">
+  <div class="orbit-heading">
+    <div><p class="orbit-eyebrow">WGS 84 / EPSG:4326</p><h1>Orbit Landsat 9</h1></div>
+  </div>
+  <div class="orbit-layout">
+    <div class="orbit-viewer">
+      <div class="orbit-topline"><span class="orbit-overline">Globe WGS 84</span><button id="reset" type="button">Atur ulang</button></div>
+      <div class="orbit-stage">
         <canvas id="scene" tabindex="0" aria-label="Globe WGS 84 yang menampilkan orbit, lintasan permukaan Landsat 9, dan batas siang–malam. Seret globe atau gunakan tombol panah untuk mengubah sudut pandang."></canvas>
-        <div class="hint">Seret globe atau gunakan tombol panah</div>
+        <div class="orbit-hint">Seret globe atau gunakan tombol panah</div>
       </div>
-      <div class="controls">
-        <label class="rate">Mode
+      <div class="orbit-controls">
+        <label class="orbit-rate">Mode
           <select id="mode"><option value="live">Waktu nyata</option><option value="demo">Simulasi</option></select>
         </label>
         <button id="play" type="button">Jeda</button>
-        <label class="rate">Kecepatan
+        <label class="orbit-rate">Kecepatan
           <select id="speed" disabled><option value="1">1×</option><option value="60">60×</option><option value="240" selected>240×</option><option value="600">600×</option></select>
         </label>
-        <div class="layer">
+        <div class="orbit-layer">
           <label><input type="checkbox" id="spin" checked disabled> Rotasi Bumi</label>
           <label><input type="checkbox" id="grid" checked> Kisi koordinat</label>
           <label><input type="checkbox" id="track" checked> Lintasan permukaan</label>
@@ -88,43 +99,46 @@
     </div>
     <aside aria-label="Informasi model">
       <section>
-        <h2>Titik tepat di bawah Landsat 9</h2>
-        <dl class="position">
+        <h2>Titik nadir satelit</h2>
+        <dl class="orbit-position">
           <div><dt>Lintang</dt><dd id="latitude">—</dd></div>
           <div><dt>Bujur</dt><dd id="longitude">—</dd></div>
         </dl>
-        <dl class="rows"><div><dt>Cahaya di permukaan</dt><dd id="ground-light">—</dd></div></dl>
-        <p class="note">Garis hijau menunjukkan jejak satelit. Status siang atau malam berlaku untuk permukaan tepat di bawah satelit. Pilih mode Simulasi untuk melihat rotasi Bumi lebih cepat.</p>
+        <dl class="orbit-rows"><div><dt>Cahaya di permukaan</dt><dd id="ground-light">—</dd></div></dl>
+        <p class="orbit-note">Garis hijau = jejak satelit. Status cahaya berlaku di titik nadir. Mode Simulasi mempercepat rotasi Bumi.</p>
       </section>
       <section>
         <h2>Orbit Landsat 9</h2>
-        <dl class="rows">
+        <dl class="orbit-rows">
           <div><dt>Ketinggian</dt><dd id="altitude">—</dd></div>
           <div><dt>Inklinasi</dt><dd id="inclination">—</dd></div>
           <div><dt>Periode orbit</dt><dd id="period">—</dd></div>
           <div><dt id="clock-label">Waktu posisi (UTC)</dt><dd id="clock">—</dd></div>
           <div id="epoch-row"><dt>Epoch data orbit (UTC)</dt><dd id="epoch">—</dd></div>
         </dl>
-        <p class="note" id="orbit-status" role="status">Memuat data orbit Landsat 9…</p>
-        <p class="note">Posisi waktu nyata adalah perkiraan SGP4 dari elemen orbit <a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=49260&amp;FORMAT=TLE">CelesTrak</a>. Ikon satelit diperbesar.</p>
+        <p class="orbit-note" id="orbit-status" role="status">Memuat data orbit Landsat 9…</p>
+        <p class="orbit-note">Posisi diperkirakan dengan SGP4 dari data orbit <a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=49260&amp;FORMAT=TLE">CelesTrak</a>. Ikon satelit diperbesar.</p>
       </section>
       <section>
         <h2>Elipsoid WGS 84</h2>
-        <dl class="rows">
+        <dl class="orbit-rows">
           <div><dt>Jari-jari ekuator</dt><dd>6.378,137 km</dd></div>
           <div><dt>Jari-jari kutub</dt><dd>6.356,752 km</dd></div>
           <div><dt>Invers penggepengan</dt><dd>298,257223563</dd></div>
           <div><dt>Periode rotasi</dt><dd>23 jam 56 menit 4 detik</dd></div>
         </dl>
-        <p class="note">EPSG:4326 adalah sistem koordinat geografis 2D untuk lintang dan bujur. Elipsoid WGS 84 memodelkan bentuk Bumi yang sedikit pepat di kutub.</p>
+        <p class="orbit-note">EPSG:4326: koordinat geografis lintang–bujur. WGS 84: elipsoid pepat di kutub.</p>
       </section>
     </aside>
   </div>
-  <div class="legend" aria-label="Legenda">
-    <span><i class="key orbit"></i>Jalur orbit</span><span><i class="key track"></i>Lintasan permukaan · satu putaran terakhir</span><span><i class="key grid"></i>Kisi setiap 15°</span><span id="sun-legend"><i class="key sun-key"></i>Siang (terang) / malam (gelap)</span>
+  <div class="orbit-legend" aria-label="Legenda">
+    <span><i class="orbit-key orbit-orbit"></i>Jalur orbit</span><span><i class="orbit-key orbit-track"></i>Lintasan permukaan · satu putaran terakhir</span><span><i class="orbit-key orbit-grid"></i>Kisi setiap 15°</span><span id="sun-legend"><i class="orbit-key orbit-sun-key"></i>Siang (terang) / malam (gelap)</span>
   </div>
-  <footer><a href="./">Kembali ke GeoSAI</a><a href="https://www.tiktok.com/@geosai.geospatial?_r=1&amp;_t=ZS-9CIiXD07O1F">TikTok @geosai.geospatial</a><a href="https://epsg.io/4326">Definisi EPSG:4326</a><a href="https://www.usgs.gov/landsat-missions/landsat-9">Landsat 9 (USGS)</a><a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">Posisi Matahari (NOAA)</a><a href="https://www.naturalearthdata.com/">Data peta Natural Earth</a></footer>
-</main>
+  <div class="orbit-sources"><a href="https://epsg.io/4326">Definisi EPSG:4326</a><a href="https://www.usgs.gov/landsat-missions/landsat-9">Landsat 9 (USGS)</a><a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">Posisi Matahari (NOAA)</a><a href="https://www.naturalearthdata.com/">Data peta Natural Earth</a></div>
+</div></main>
+<footer class="site-footer" id="site-footer"></footer>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/app.js"></script>
 <script>
 'use strict';
 // Natural Earth 1:110m land polygons, embedded so the globe works from file://.

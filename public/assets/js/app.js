@@ -60,6 +60,7 @@
     header.innerHTML =
       '<div class="container">' +
       '<a class="logo" href="index.html" aria-label="' + esc(SITE.name) + '">' + logo + '<span>' + esc(SITE.name) + "</span></a>" +
+      '<button type="button" class="theme-toggle" id="theme-toggle" aria-label="Mode gelap" aria-pressed="false" title="Mode gelap"><svg class="theme-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 15.1A9 9 0 0 1 8.9 3.2 9 9 0 1 0 20.8 15.1Z"/></svg><svg class="theme-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>' +
       '<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="main-nav">' + menuIcon + 'Menu</button>' +
       '<nav id="main-nav" class="nav" aria-label="Navigasi utama">' +
       link("services.html", "Layanan", page === "services") +
@@ -71,9 +72,14 @@
       (page === "admin" ? "" : '<a class="nav-cta" href="contact.html" data-service="">Konsultasi</a>') +
       "</nav></div>";
 
+    var themeButton = header.querySelector("#theme-toggle");
+    if (window.GeoSAITheme) {
+      themeButton.addEventListener("click", window.GeoSAITheme.toggle);
+      window.GeoSAITheme.apply();
+    } else { themeButton.hidden = true; }
     var menuButton = header.querySelector(".nav-toggle");
     var nav = header.querySelector(".nav");
-    var mobile = window.matchMedia("(max-width: 900px)");
+    var mobile = window.matchMedia("(max-width: 1040px)");
 
     function expanded(button) {
       return button.getAttribute("aria-expanded") === "true";
@@ -111,11 +117,11 @@
         '<div><a class="logo" href="index.html">' + logo + esc(SITE.name) + "</a>" +
         "<p>" + esc(SITE.tagline) + "</p></div>" +
         '<div><h4>Layanan</h4><ul><li><a href="services.html#uji-tuntas">Uji tuntas spasial</a></li><li><a href="services.html#penginderaan-jauh">Penginderaan jauh</a></li><li><a href="services.html#karbon">Proyek karbon</a></li><li><a href="services.html">Semua layanan</a></li></ul></div>' +
-        '<div><h4>Data</h4><ul><li><a href="index.html#katalog">Katalog dataset</a></li><li><a href="ruang-gis.html">Ruang GIS</a></li><li><a href="ruang-gis.html#alat-cetak">Buat peta gratis</a></li><li><a href="ruang-gis.html#alat-konversi">Konversi data gratis</a></li><li><a href="ruang-gis.html#alat-geotiff">Lihat GeoTIFF gratis</a></li><li><a href="ruang-gis.html#alat-pdf">Ekstrak peta PDF gratis</a></li><li><a href="ruang-gis.html#alat-analisis">Analisis spasial gratis</a></li><li><a href="contact.html">Minta sampel</a></li></ul></div>' +
+        '<div><h4>Data</h4><ul><li><a href="index.html#katalog">Katalog dataset</a></li><li><a href="ruang-gis.html">Ruang GIS</a></li><li><a href="ruang-gis.html#alat-cetak">Buat peta</a></li><li><a href="ruang-gis.html#alat-konversi">Konversi data</a></li><li><a href="ruang-gis.html#alat-geotiff">Lihat GeoTIFF</a></li><li><a href="ruang-gis.html#alat-pdf">Ekstrak peta PDF</a></li><li><a href="ruang-gis.html#alat-analisis">Analisis spasial</a></li><li><a href="contact.html">Minta sampel</a></li></ul></div>' +
         '<div><h4>Bantuan</h4><ul><li><a href="contact.html">Kontak &amp; pemesanan</a></li><li><a href="contact.html#faq">Pertanyaan umum</a></li>' + (page === "admin" ? "" : '<li><a href="#dukung">Dukung GeoSAI</a></li>') + '</ul></div>' +
         "</div>" +
         '<div class="footer-bottom"><span>&copy; ' + new Date().getFullYear() + " " + esc(SITE.name) + ".</span>" +
-        "<span>Data dan hasil analisis bersifat referensi, bukan pengganti dokumen legal resmi.</span></div>" +
+        "<span>Data dan analisis untuk referensi, bukan dokumen legal resmi.</span></div>" +
         "</div>";
       if (page !== "admin") renderSupport(footer);
     }
@@ -140,7 +146,7 @@
       '<details class="support">' +
       '<summary><span class="support-icon">' + ICONS.heart + "</span>" +
       '<span class="support-text"><strong id="dukung-title">Dukung GeoSAI</strong>' +
-      "<span>Alat buat peta, konversi data, penampil GeoTIFF, ekstraktor peta PDF, dan analisis spasial di situs ini gratis dan tanpa iklan. Jika bermanfaat, Anda bisa ikut menanggung biayanya lewat donasi kripto.</span></span>" +
+      "<span>Dukung alat GIS gratis dan bebas iklan melalui donasi kripto.</span></span>" +
       '<span class="support-toggle">Donasi kripto' + ICONS.chevron + "</span></summary>" +
       '<div class="support-body">' +
       '<ul class="support-list">' + rows + "</ul>" +
@@ -540,7 +546,7 @@
         '<section class="panel email-hero">' +
         '<div class="email-head"><div class="icon">' + ICONS.email + "</div><div>" +
         '<p class="kicker">Email</p><h2><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + "</a> " + copyButton() + "</h2>" +
-        "<p>Satu alamat untuk konsultasi layanan, bertanya, minta sampel, dan memesan data. Pilih keperluan Anda; email terbuka dengan isi yang sudah disiapkan, tinggal lengkapi.</p>" +
+        "<p>Pilih keperluan Anda untuk membuka draf email.</p>" +
         "</div></div>" +
         '<div class="template-grid">' +
         templates.map(function (k) {

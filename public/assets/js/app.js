@@ -79,6 +79,7 @@
       link(page === "workspace" ? "#peta" : "ruang-gis.html", "Ruang GIS", page === "workspace") +
       link("orbit-landsat.html", "Orbit Landsat 9", page === "orbit-landsat") +
       link("geoid-ellipsoid.html", "Geoid 3D", page === "geoid") +
+      link("proyek-karbon.html", "Proyek Karbon 3D", page === "carbon-projects") +
       link("contact.html", "Kontak", page === "contact") +
       (page === "admin" ? "" : '<a class="nav-cta" href="contact.html" data-service="">Konsultasi</a>') +
       "</nav></div>";

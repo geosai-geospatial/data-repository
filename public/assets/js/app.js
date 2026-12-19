@@ -77,7 +77,7 @@
       link("services.html", "Layanan", page === "services") +
       link("index.html#katalog", "Data", page === "home" || page === "dataset") +
       link(page === "workspace" ? "#peta" : "ruang-gis.html", "Ruang GIS", page === "workspace") +
-      link("orbit-landsat.html", "Orbit Landsat 9", page === "orbit-landsat") +
+      link("orbit-landsat.html", "Orbit Landsat 8 &amp; 9", page === "orbit-landsat") +
       link("geoid-ellipsoid.html", "Geoid 3D", page === "geoid") +
       link("proyek-karbon.html", "Proyek Karbon 3D", page === "carbon-projects") +
       link("contact.html", "Kontak", page === "contact") +

@@ -38,6 +38,7 @@
   .orbit-page aside section{padding:18px 18px 16px}
   .orbit-page aside section+section{border-top:1px solid var(--border)}
    .orbit-page h2{font-size:16px;margin:0 0 12px;letter-spacing:-.015em}
+  .orbit-satellite-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.orbit-satellite-heading h2{display:flex;align-items:center;gap:8px;margin:0}.orbit-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold)}.orbit-dot-8{background:#1689b0}.orbit-satellite-heading button{font-size:12px;padding:5px 10px}.orbit-satellite-heading button:disabled{opacity:.5;cursor:default}
   .orbit-page dl{margin:0}
   .orbit-position{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .orbit-position div{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:8px 9px}
@@ -100,17 +101,29 @@
     </div>
     <aside aria-label="Informasi model">
       <section>
-        <h2>Titik nadir satelit</h2>
+        <div class="orbit-satellite-heading"><h2><i class="orbit-dot orbit-dot-8"></i>Landsat 8</h2><button id="focus-8" type="button" disabled>Fokus</button></div>
+        <dl class="orbit-position">
+          <div><dt>Lintang</dt><dd id="latitude-8">—</dd></div>
+          <div><dt>Bujur</dt><dd id="longitude-8">—</dd></div>
+        </dl>
+        <dl class="orbit-rows">
+          <div><dt>Cahaya di permukaan</dt><dd id="ground-light-8">—</dd></div>
+          <div><dt>Ketinggian</dt><dd id="altitude-8">—</dd></div>
+          <div><dt>Inklinasi</dt><dd id="inclination-8">—</dd></div>
+          <div><dt>Periode orbit</dt><dd id="period-8">—</dd></div>
+          <div><dt id="clock-label-8">Waktu posisi (UTC)</dt><dd id="clock-8">—</dd></div>
+          <div id="epoch-row-8"><dt>Epoch data orbit (UTC)</dt><dd id="epoch-8">—</dd></div>
+        </dl>
+        <p class="orbit-note" id="orbit-status-8" role="status">Memuat data orbit Landsat 8…</p>
+      </section>
+      <section>
+        <div class="orbit-satellite-heading"><h2><i class="orbit-dot orbit-dot-9"></i>Landsat 9</h2><button id="focus-9" type="button" disabled>Fokus</button></div>
         <dl class="orbit-position">
           <div><dt>Lintang</dt><dd id="latitude">—</dd></div>
           <div><dt>Bujur</dt><dd id="longitude">—</dd></div>
         </dl>
-        <dl class="orbit-rows"><div><dt>Cahaya di permukaan</dt><dd id="ground-light">—</dd></div></dl>
-        <p class="orbit-note">Jejak berwarna membedakan Landsat 8 dan Landsat 9. Status cahaya berlaku di titik nadir. Mode Simulasi mempercepat rotasi Bumi.</p>
-      </section>
-      <section>
-        <h2>Orbit Landsat 9</h2>
         <dl class="orbit-rows">
+          <div><dt>Cahaya di permukaan</dt><dd id="ground-light">—</dd></div>
           <div><dt>Ketinggian</dt><dd id="altitude">—</dd></div>
           <div><dt>Inklinasi</dt><dd id="inclination">—</dd></div>
           <div><dt>Periode orbit</dt><dd id="period">—</dd></div>
@@ -118,7 +131,6 @@
           <div id="epoch-row"><dt>Epoch data orbit (UTC)</dt><dd id="epoch">—</dd></div>
         </dl>
         <p class="orbit-note" id="orbit-status" role="status">Memuat data orbit Landsat 9…</p>
-        <p class="orbit-note">Posisi diperkirakan dengan SGP4 dari data orbit <a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=49260&amp;FORMAT=TLE">CelesTrak</a>. Ikon satelit diperbesar.</p>
       </section>
       <section>
         <h2>Elipsoid WGS 84</h2>
@@ -135,7 +147,8 @@
   <div class="orbit-legend" aria-label="Legenda">
     <span><i class="orbit-key orbit-orbit"></i>Landsat 9</span><span><i class="orbit-key orbit-key8"></i>Landsat 8</span><span><i class="orbit-key orbit-track"></i>Lintasan permukaan · satu putaran terakhir</span><span><i class="orbit-key orbit-grid"></i>Kisi setiap 15°</span><span id="sun-legend"><i class="orbit-key orbit-sun-key"></i>Siang (terang) / malam (gelap)</span>
   </div>
-  <div class="orbit-sources"><a href="https://epsg.io/4326">Definisi EPSG:4326</a><a href="https://www.usgs.gov/landsat-missions/landsat-8">Landsat 8 (USGS)</a><a href="https://www.usgs.gov/landsat-missions/landsat-9">Landsat 9 (USGS)</a><a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">Posisi Matahari (NOAA)</a><a href="https://www.naturalearthdata.com/">Data peta Natural Earth</a></div>
+  <div class="orbit-sources"><a href="https://epsg.io/4326">Definisi EPSG:4326</a><a href="https://www.usgs.gov/landsat-missions/landsat-8">Landsat 8 (USGS)</a><a href="https://www.usgs.gov/landsat-missions/landsat-9">Landsat 9 (USGS)</a><a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">Posisi Matahari (NOAA)</a><a href="https://www.naturalearthdata.com/">Data peta Natural Earth</a><a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=39084&amp;FORMAT=TLE">TLE Landsat 8</a><a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=49260&amp;FORMAT=TLE">TLE Landsat 9</a></div>
+  <p class="orbit-note">Posisi dihitung dengan SGP4. Ikon satelit diperbesar; lingkaran putus-putus berlabel di balik Bumi menunjukkan posisi yang terhalang globe.</p>
 </div></main>
 <footer class="site-footer" id="site-footer"></footer>
 <script src="assets/js/config.js"></script>
@@ -443,8 +456,29 @@ function drawMarker(point, color, radius) {
 }
 
 function drawSatellite(point, ground, label = 'Landsat 9', theme = 'gold') {
-  if (!orbitalVisible(point)) return;
   const {x,y} = project(point);
+  if (!orbitalVisible(point)) {
+    const color = theme === 'cyan' ? '#79ddff' : '#ffd290';
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3,3]);
+    ctx.beginPath();
+    ctx.arc(x,y,7,0,tau);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '600 11px system-ui, sans-serif';
+    const hiddenLabel = label + ' · di balik Bumi';
+    const w = Math.ceil(ctx.measureText(hiddenLabel).width) + 12;
+    const lx = clamp(x + 12, 5, Math.max(5,width-w-5));
+    const ly = clamp(y + 10,5,height-25);
+    ctx.fillStyle = '#0a1324ef';
+    ctx.fillRect(lx,ly,w,20);
+    ctx.fillStyle = color;
+    ctx.fillText(hiddenLabel,lx+6,ly+14);
+    ctx.restore();
+    return;
+  }
   if ($('track').checked && surfaceVisible(ground)) {
     path([ground,point],()=>true,'#bdeed080',1,[3,4]);
   }
@@ -583,14 +617,18 @@ function startLiveOrbit() {
   setInterval(() => refreshOrbit(8), refreshMs);
 }
 
-function updateReadouts(ground, point, time, sun) {
+function updateReadouts(ground, point, time, sun, satelliteId = 9) {
+  const suffix = satelliteId === 8 ? '-8' : '';
+  const record = satelliteId === 8 ? liveOrbit8 : liveOrbit;
+  const fetching = satelliteId === 8 ? fetchingOrbit8 : fetchingOrbit;
+  $('focus-' + satelliteId).disabled = !point;
   const coordinate = (value,positive,negative) =>
     `${coordinateFormat.format(Math.abs(value/radians))}° ${value < 0 ? negative : positive}`;
   const show = (id, value) => {
-    const element = $(id);
+    const element = $(id + suffix);
     if (element.textContent !== value) element.textContent = value;
   };
-  const orbit = live && freshOrbit(liveOrbit) ? liveOrbit : null;
+  const orbit = live && freshOrbit(record) ? record : null;
   show('latitude', ground ? coordinate(ground.lat,'LU','LS') : '—');
   show('longitude', ground ? coordinate(ground.lon,'BT','BB') : '—');
   show('ground-light', ground ? (isDaylight(ground, sun) ? 'Siang' : 'Malam') : '—');
@@ -603,10 +641,10 @@ function updateReadouts(ground, point, time, sun) {
   const demoClock = [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
     .map(value => String(value).padStart(2,'0')).join(':');
   show('clock', live ? (ground ? utcFormat.format(time) : '—') : demoClock);
-  let status = 'Simulasi memakai orbit melingkar dengan posisi awal ilustratif.';
+  let status = 'Simulasi orbit melingkar; posisi awal ilustratif.';
   if (live) {
     status = point ? `Perkiraan posisi · ${orbit.source}${running ? '' : ' · dijeda'}` :
-      fetchingOrbit || initializingOrbit ? 'Memuat data orbit Landsat 9…' :
+      fetching || initializingOrbit ? `Memuat data orbit Landsat ${satelliteId}…` :
       'Posisi saat ini belum tersedia. Coba muat ulang halaman atau pilih Simulasi.';
   }
   show('orbit-status', status);
@@ -628,19 +666,19 @@ function sampleLivePaths(time, orbit = liveOrbit, satelliteId = 9) {
   return geometry;
 }
 
-function drawLandsat8(time) {
-  if (!live || !freshOrbit(liveOrbit8)) return;
-  const point8 = propagatedPoint(liveOrbit8, time);
-  if (!point8) return;
-  const geometry8 = sampleLivePaths(time, liveOrbit8, 8);
-  path(geometry8.ring, orbitalVisible, '#68d9ff55', 1, [4,5]);
-  path(geometry8.ring, orbitalVisible, '#68d9ffcc', 1.4);
-  const ground8 = subSatellite(point8);
-  if ($('track').checked) {
-    path([...geometry8.trail, ground8.point], surfaceVisible, '#68d9ffcc', 1.8);
-    if (surfaceVisible(ground8.point)) drawMarker(ground8.point, '#79ddff', 3.5);
-  }
-  drawSatellite(point8, ground8.point, 'Landsat 8', 'cyan');
+function satelliteGeometry(satelliteId, time) {
+  const record = satelliteId === 8 ? liveOrbit8 : liveOrbit;
+  const phase = startingPhase + (elapsed % period)*tau/period + (satelliteId === 8 ? Math.PI : 0);
+  const point = live ? (freshOrbit(record) && propagatedPoint(record,time)) : orbitPoint(phase,elapsed);
+  if (!point) return;
+  const ground = subSatellite(point);
+  const geometry = live ? sampleLivePaths(time,record,satelliteId) : null;
+  const ring = geometry?.ring ?? Array.from({length:541},(_,i)=>orbitPoint(i*tau/540,elapsed));
+  const trail = geometry ? [...geometry.trail,ground.point] : Array.from({length:241},(_,i)=>{
+    const ago = period*(240-i)/240;
+    return subSatellite(orbitPoint(phase-ago*tau/period,elapsed-ago)).point;
+  });
+  return {point,ground,ring,trail};
 }
 
 function draw() {
@@ -648,35 +686,41 @@ function draw() {
   if (angle !== viewAngle) updateView(angle);
   ctx.clearRect(0,0,width,height);
   drawStars();
-  const phase = startingPhase + (elapsed % period)*tau/period;
   const time = running ? Date.now() : pausedAt;
-  const sun = sunDirectionAt(time, angle);
-  const globeSun = $('day-night').checked ? sun : null;
-  const point = live
-    ? (freshOrbit(liveOrbit) && propagatedPoint(liveOrbit, time))
-    : orbitPoint(phase, elapsed);
-  if (!point) {
-    drawGlobe(globeSun);
-    updateReadouts();
-    return;
+  const sun = sunDirectionAt(time,angle);
+  const states = [
+    {id:8,theme:'cyan',color:'#68d9ff',track:'#79ddff',geometry:satelliteGeometry(8,time)},
+    {id:9,theme:'gold',color:'#ffd290',track:'#a7facf',geometry:satelliteGeometry(9,time)}
+  ];
+  for (const sat of states) {
+    if (sat.geometry) path(sat.geometry.ring,()=>true,sat.color+'42',1,[4,5]);
   }
-  const liveGeometry = live ? sampleLivePaths(time) : null;
-  const orbit = liveGeometry?.ring ?? Array.from({length:541},(_,i)=>orbitPoint(i*tau/540,elapsed));
-  path(orbit,()=>true,'#ffd29042',1,[4,5]);
-  drawGlobe(globeSun);
-  path(orbit,orbitalVisible,'#ffd290d4',1.4);
-  const ground = subSatellite(point);
-  if ($('track').checked) {
-    const trail = liveGeometry ? [...liveGeometry.trail, ground.point] :
-      Array.from({length:241},(_,i) => {
-        const ago = period*(240-i)/240;
-        return subSatellite(orbitPoint(phase-ago*tau/period,elapsed-ago)).point;
-      });
-    path(trail,surfaceVisible,'#84efbebd',1.8);
-    if (surfaceVisible(ground.point)) drawMarker(ground.point,'#a7facf',3.5);
+  drawGlobe($('day-night').checked ? sun : null);
+  for (const sat of states) {
+    if (!sat.geometry) continue;
+    const {ring,trail,ground} = sat.geometry;
+    path(ring,orbitalVisible,sat.color+'d4',1.4,sat.id===8?[5,3]:[]);
+    if ($('track').checked) {
+      path(trail,surfaceVisible,sat.track+'bd',1.8,sat.id===8?[5,3]:[]);
+      if (surfaceVisible(ground.point)) drawMarker(ground.point,sat.track,3.5);
+    }
   }
-  drawSatellite(point,ground.point);
-  updateReadouts(ground,point,time,sun);
+  for (const sat of states) {
+    if (sat.geometry) {
+      const {point,ground} = sat.geometry;
+      drawSatellite(point,ground.point,'Landsat '+sat.id,sat.theme);
+    }
+    updateReadouts(sat.geometry?.ground,sat.geometry?.point,time,sun,sat.id);
+  }
+}
+
+function focusSatellite(id) {
+  const state = satelliteGeometry(id,running ? Date.now() : pausedAt);
+  if (!state) return;
+  const {lat,lon} = state.ground;
+  Object.assign(view,{lat,lon:wrap(lon+(live?0:earthAngleAt(elapsed)))});
+  updateView();
+  draw();
 }
 
 function resize() {
@@ -731,12 +775,15 @@ $('mode').addEventListener('change', event => {
   if (live) pausedAt = Date.now();
   $('speed').disabled = live;
   $('spin').disabled = live;
-  $('epoch-row').hidden = !live;
-  $('clock-label').textContent = live ? 'Waktu posisi (UTC)' : 'Waktu simulasi';
+  for (const suffix of ['', '-8']) {
+    $('epoch-row'+suffix).hidden = !live;
+    $('clock-label'+suffix).textContent = live ? 'Waktu posisi (UTC)' : 'Waktu simulasi';
+  }
   centerView();
   draw();
 });
 $('reset').addEventListener('click',() => {centerView();draw();});
+for (const id of [8,9]) $('focus-'+id).addEventListener('click',()=>focusSatellite(id));
 $('day-night').addEventListener('change',event => {
   $('sun-legend').hidden = !event.target.checked;
   globeDirty = true;

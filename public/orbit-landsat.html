@@ -66,6 +66,62 @@
   .orbit-page .orbit-position dd{white-space:normal;overflow-wrap:anywhere}
   .orbit-page .orbit-layer{margin-left:0}
   @media(max-width:560px){.orbit-page aside{display:block}.orbit-page aside section+section{border-top:1px solid var(--border)}.orbit-page .orbit-position{grid-template-columns:1fr 1fr}.orbit-page .orbit-layer label{min-height:32px}.orbit-page .orbit-controls select,.orbit-page button{min-height:40px}}
+
+  /* Keep the complete globe and every control within the first viewport. */
+  .orbit-page{--orbit-header-height:65px;padding:12px 0;min-width:0}
+  .orbit-page>.container:last-child{max-width:1600px;padding:0 16px}
+  .orbit-layout{grid-template-columns:minmax(0,1fr) minmax(250px,292px);gap:12px;min-height:0}
+  .orbit-viewer{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0;height:calc(100vh - var(--orbit-header-height) - 24px);height:calc(100dvh - var(--orbit-header-height) - 24px)}
+  .orbit-topline{padding:8px 12px;flex-wrap:wrap;gap:8px}
+  .orbit-heading{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0}
+  .orbit-page h1{font-size:clamp(20px,2.2vw,28px);line-height:1.2;letter-spacing:-.035em}
+  .orbit-heading .orbit-eyebrow{margin:0;white-space:nowrap;font-size:10px}
+  .orbit-view-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .orbit-view-actions button{display:flex;align-items:center;gap:5px;font-size:12px;padding:6px 9px;min-height:32px;white-space:nowrap}
+  .orbit-view-actions button:disabled{opacity:.5;cursor:default}
+  .orbit-stage{min-height:0;overflow:hidden}
+  .orbit-page canvas{width:100%;height:100%;min-height:0}
+  .orbit-hint{bottom:7px;left:10px;font-size:10px}
+  .orbit-controls{padding:6px 12px;gap:6px 12px}
+  .orbit-controls button,.orbit-controls select{font-size:12px;padding:5px 7px;min-height:32px}
+  #play{min-width:64px}
+  .orbit-rate{gap:5px;font-size:12px}
+  .orbit-layer{gap:5px 12px;flex-wrap:wrap}
+  .orbit-layer label{font-size:10px;letter-spacing:0;min-height:26px;text-transform:none}
+  .orbit-legend{border-top:1px solid var(--border);padding:5px 12px;margin:0;gap:4px 12px;font-size:10px;line-height:1.35}
+  .orbit-legend span{gap:4px}
+  .orbit-page aside{min-height:0;max-height:calc(100vh - var(--orbit-header-height) - 24px);max-height:calc(100dvh - var(--orbit-header-height) - 24px);overflow-y:auto;align-self:start}
+  .orbit-page aside section{padding:12px}
+  .orbit-satellite-heading{margin-bottom:8px}
+  .orbit-position{gap:6px}
+  .orbit-position div{padding:5px 7px}
+  .orbit-position dd{margin-top:1px}
+  .orbit-rows div{margin-top:4px;gap:6px}
+  .orbit-details{margin-top:7px;color:var(--muted);font-size:12px}
+  .orbit-details summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:26px}
+  .orbit-reference{margin-top:0}
+  .orbit-page p.orbit-note{margin:6px 0 0;font-size:11px}
+  .orbit-sources{gap:4px 9px;margin-top:8px;font-size:11px}
+  @media(max-width:765px){
+    .orbit-page{padding:6px 0 16px}
+    .orbit-page>.container:last-child{padding:0 8px}
+    .orbit-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+    .orbit-viewer{height:calc(100vh - var(--orbit-header-height) - 12px);height:calc(100dvh - var(--orbit-header-height) - 12px)}
+    .orbit-page aside{display:block;max-height:none;overflow:visible}
+    .orbit-page aside section+section{border-top:1px solid var(--border)}
+    .orbit-topline,.orbit-controls{padding:6px 8px}
+    .orbit-heading .orbit-eyebrow{display:none}
+    .orbit-legend{padding:5px 8px}
+    .orbit-rate select,.orbit-controls button,.orbit-view-actions button{min-height:36px}
+    .orbit-layer label{min-height:30px}
+    .orbit-position{grid-template-columns:1fr 1fr}
+  }
+  @media(max-height:420px) and (min-width:766px){
+    .orbit-viewer{min-height:220px}
+    .orbit-hint{display:none}
+    .orbit-legend{font-size:9px}
+  }
+
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/satellite.js@6.0.1/dist/satellite.min.js" integrity="sha384-ks/q8WwP74/nmNCaw/3Kj9Iv2xK5DsfHUJx18wEND2nHyRN7wjPfXjJF1Ejyj1lH" crossorigin="anonymous"></script>
 </head>
@@ -73,12 +129,16 @@
 <a class="skip-link" href="#visualisasi">Langsung ke visualisasi</a>
 <header class="site-header" id="site-header"></header>
 <main class="orbit-page"><div class="container" id="visualisasi">
-  <div class="orbit-heading">
-    <div><p class="orbit-eyebrow">WGS 84 / EPSG:4326</p><h1>Orbit Landsat 8 &amp; 9</h1></div>
-  </div>
   <div class="orbit-layout">
     <div class="orbit-viewer">
-      <div class="orbit-topline"><span class="orbit-overline">Globe WGS 84</span><button id="reset" type="button">Atur ulang</button></div>
+      <div class="orbit-topline">
+        <div class="orbit-heading"><h1>Orbit Landsat 8 &amp; 9</h1><span class="orbit-eyebrow">WGS 84</span></div>
+        <div class="orbit-view-actions">
+          <button id="focus-8" type="button" disabled title="Fokus Landsat 8" aria-label="Fokus Landsat 8"><i class="orbit-dot orbit-dot-8"></i>L8</button>
+          <button id="focus-9" type="button" disabled title="Fokus Landsat 9" aria-label="Fokus Landsat 9"><i class="orbit-dot orbit-dot-9"></i>L9</button>
+          <button id="reset" type="button">Atur ulang</button>
+        </div>
+      </div>
       <div class="orbit-stage">
         <canvas id="scene" tabindex="0" aria-label="Globe WGS 84 yang menampilkan orbit, lintasan permukaan Landsat 8 dan Landsat 9, serta batas siang–malam. Seret globe atau gunakan tombol panah untuk mengubah sudut pandang."></canvas>
         <div class="orbit-hint">Seret globe atau gunakan tombol panah</div>
@@ -98,10 +158,13 @@
           <label><input type="checkbox" id="day-night" checked> Siang/malam</label>
         </div>
       </div>
+      <div class="orbit-legend" aria-label="Legenda">
+    <span><i class="orbit-key orbit-orbit"></i>Landsat 9</span><span><i class="orbit-key orbit-key8"></i>Landsat 8</span><span><i class="orbit-key orbit-track"></i>Jejak satu orbit</span><span><i class="orbit-key orbit-grid"></i>Kisi setiap 15°</span><span id="sun-legend"><i class="orbit-key orbit-sun-key"></i>Siang / malam</span>
+  </div>
     </div>
     <aside aria-label="Informasi model">
       <section>
-        <div class="orbit-satellite-heading"><h2><i class="orbit-dot orbit-dot-8"></i>Landsat 8</h2><button id="focus-8" type="button" disabled>Fokus</button></div>
+        <div class="orbit-satellite-heading"><h2><i class="orbit-dot orbit-dot-8"></i>Landsat 8</h2></div>
         <dl class="orbit-position">
           <div><dt>Lintang</dt><dd id="latitude-8">—</dd></div>
           <div><dt>Bujur</dt><dd id="longitude-8">—</dd></div>
@@ -109,15 +172,20 @@
         <dl class="orbit-rows">
           <div><dt>Cahaya di permukaan</dt><dd id="ground-light-8">—</dd></div>
           <div><dt>Ketinggian</dt><dd id="altitude-8">—</dd></div>
+        </dl>
+        <details class="orbit-details">
+          <summary>Detail orbit</summary>
+          <dl class="orbit-rows">
           <div><dt>Inklinasi</dt><dd id="inclination-8">—</dd></div>
           <div><dt>Periode orbit</dt><dd id="period-8">—</dd></div>
           <div><dt id="clock-label-8">Waktu posisi (UTC)</dt><dd id="clock-8">—</dd></div>
           <div id="epoch-row-8"><dt>Epoch data orbit (UTC)</dt><dd id="epoch-8">—</dd></div>
-        </dl>
+          </dl>
+        </details>
         <p class="orbit-note" id="orbit-status-8" role="status">Memuat data orbit Landsat 8…</p>
       </section>
       <section>
-        <div class="orbit-satellite-heading"><h2><i class="orbit-dot orbit-dot-9"></i>Landsat 9</h2><button id="focus-9" type="button" disabled>Fokus</button></div>
+        <div class="orbit-satellite-heading"><h2><i class="orbit-dot orbit-dot-9"></i>Landsat 9</h2></div>
         <dl class="orbit-position">
           <div><dt>Lintang</dt><dd id="latitude">—</dd></div>
           <div><dt>Bujur</dt><dd id="longitude">—</dd></div>
@@ -125,15 +193,21 @@
         <dl class="orbit-rows">
           <div><dt>Cahaya di permukaan</dt><dd id="ground-light">—</dd></div>
           <div><dt>Ketinggian</dt><dd id="altitude">—</dd></div>
+        </dl>
+        <details class="orbit-details">
+          <summary>Detail orbit</summary>
+          <dl class="orbit-rows">
           <div><dt>Inklinasi</dt><dd id="inclination">—</dd></div>
           <div><dt>Periode orbit</dt><dd id="period">—</dd></div>
           <div><dt id="clock-label">Waktu posisi (UTC)</dt><dd id="clock">—</dd></div>
           <div id="epoch-row"><dt>Epoch data orbit (UTC)</dt><dd id="epoch">—</dd></div>
-        </dl>
+          </dl>
+        </details>
         <p class="orbit-note" id="orbit-status" role="status">Memuat data orbit Landsat 9…</p>
       </section>
       <section>
-        <h2>Elipsoid WGS 84</h2>
+        <details class="orbit-reference orbit-details">
+          <summary>Elipsoid WGS 84 &amp; sumber</summary>
         <dl class="orbit-rows">
           <div><dt>Jari-jari ekuator</dt><dd>6.378,137 km</dd></div>
           <div><dt>Jari-jari kutub</dt><dd>6.356,752 km</dd></div>
@@ -141,14 +215,12 @@
           <div><dt>Periode rotasi</dt><dd>23 jam 56 menit 4 detik</dd></div>
         </dl>
         <p class="orbit-note">EPSG:4326: koordinat geografis lintang–bujur. WGS 84: elipsoid pepat di kutub.</p>
+        <div class="orbit-sources"><a href="https://epsg.io/4326">Definisi EPSG:4326</a><a href="https://www.usgs.gov/landsat-missions/landsat-8">Landsat 8 (USGS)</a><a href="https://www.usgs.gov/landsat-missions/landsat-9">Landsat 9 (USGS)</a><a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">Posisi Matahari (NOAA)</a><a href="https://www.naturalearthdata.com/">Data peta Natural Earth</a><a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=39084&amp;FORMAT=TLE">TLE Landsat 8</a><a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=49260&amp;FORMAT=TLE">TLE Landsat 9</a></div>
+  <p class="orbit-note">Posisi dihitung dengan SGP4. Ikon satelit diperbesar; lingkaran putus-putus berlabel di balik Bumi menunjukkan posisi yang terhalang globe.</p>
+        </details>
       </section>
     </aside>
   </div>
-  <div class="orbit-legend" aria-label="Legenda">
-    <span><i class="orbit-key orbit-orbit"></i>Landsat 9</span><span><i class="orbit-key orbit-key8"></i>Landsat 8</span><span><i class="orbit-key orbit-track"></i>Lintasan permukaan · satu putaran terakhir</span><span><i class="orbit-key orbit-grid"></i>Kisi setiap 15°</span><span id="sun-legend"><i class="orbit-key orbit-sun-key"></i>Siang (terang) / malam (gelap)</span>
-  </div>
-  <div class="orbit-sources"><a href="https://epsg.io/4326">Definisi EPSG:4326</a><a href="https://www.usgs.gov/landsat-missions/landsat-8">Landsat 8 (USGS)</a><a href="https://www.usgs.gov/landsat-missions/landsat-9">Landsat 9 (USGS)</a><a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">Posisi Matahari (NOAA)</a><a href="https://www.naturalearthdata.com/">Data peta Natural Earth</a><a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=39084&amp;FORMAT=TLE">TLE Landsat 8</a><a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=49260&amp;FORMAT=TLE">TLE Landsat 9</a></div>
-  <p class="orbit-note">Posisi dihitung dengan SGP4. Ikon satelit diperbesar; lingkaran putus-putus berlabel di balik Bumi menunjukkan posisi yang terhalang globe.</p>
 </div></main>
 <footer class="site-footer" id="site-footer"></footer>
 <script src="assets/js/config.js"></script>
@@ -731,8 +803,9 @@ function resize() {
   canvas.height = Math.round(height*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   cx = width * .5;
-  cy = height * .49;
-  radius = Math.min(width*.355,height*.393);
+  cy = height * .5;
+  // Keep the whole globe and the ~705 km orbit inside the available canvas.
+  radius = Math.min(width*.43,height*.435);
   updateView();
   draw();
 }
@@ -819,6 +892,13 @@ canvas.addEventListener('keydown',event => {
   rotate(...movement);
 });
 updatePlay();
+const siteHeader = document.getElementById('site-header');
+function fitViewport() {
+  const headerHeight = Math.ceil(siteHeader.getBoundingClientRect().height);
+  document.querySelector('.orbit-page').style.setProperty('--orbit-header-height', headerHeight+'px');
+}
+fitViewport();
+new ResizeObserver(fitViewport).observe(siteHeader);
 resize();
 new ResizeObserver(resize).observe(canvas);
 requestAnimationFrame(animate);

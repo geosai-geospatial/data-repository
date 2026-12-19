@@ -18,6 +18,8 @@ description: Apply when creating or fixing GeoSAI web pages, navigation, browser
 
 ## Validate interactive visualizations
 
+- For any new or updated globe, follow [GeoSAI globe UI](../geosai-globe-ui/SKILL.md); the visible globe and desktop controls must fit in the first viewport.
+
 - Use real 3D geometry with clearly labeled reference surfaces. State when a geoid or dataset is synthetic; distinguish visual exaggeration from real measurements.
 - Test visible, nonblank output; context initialization alone does not prove rendering works. Check projection matrices, depth, resizing, and finite coordinates. Prefer a reliable fallback or explicit error over a blank canvas.
 - Verify that drag, pinch/zoom, layer toggles, and sliders actually change the rendered output. Test 0× geoid undulation (surfaces coincide) and preserve the ellipsoid's true proportions.

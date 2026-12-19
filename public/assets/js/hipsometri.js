@@ -6,10 +6,23 @@ if(!ctx){status.textContent="Canvas tidak tersedia.";return}
 let image=null, texture=null, yaw=-1.0, pitch=-0.16, zoom=1, scale=1, spin=false, grid=true, frame=0,last=0;
 const pointers=new Map(), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function load(){
- const img=new Image(); img.crossOrigin="anonymous";
- img.onload=function(){image=img; const c=document.createElement("canvas");c.width=img.width;c.height=img.height;const x=c.getContext("2d");x.drawImage(img,0,0);try{texture=x.getImageData(0,0,img.width,img.height)}catch(e){status.textContent="Raster ETOPO tidak dapat dibaca oleh browser.";return} status.textContent="ETOPO 2022 · NOAA/NCEI · raster global WGS84"; requestDraw()};
- img.onerror=function(){status.textContent="Raster ETOPO gagal dimuat. Muat ulang halaman.";};
- img.src=source;
+ const base="https://tiles.arcgis.com/tiles/C8EMgrsFcRFL6LrL/arcgis/rest/services/ETOPO_hillshade_wgs84/MapServer/tile/2/";
+ const cols=8,rows=4,size=256;
+ const mosaic=document.createElement("canvas");mosaic.width=cols*size;mosaic.height=rows*size;
+ const mx=mosaic.getContext("2d");
+ const tasks=[];
+ for(let row=0;row<rows;row++)for(let col=0;col<cols;col++)tasks.push(new Promise((resolve,reject)=>{
+  const img=new Image();img.crossOrigin="anonymous";
+  img.onload=()=>{mx.drawImage(img,col*size,row*size);resolve()};
+  img.onerror=()=>reject(new Error("tile "+row+"/"+col));
+  img.src=base+row+"/"+col;
+ }));
+ Promise.all(tasks).then(function(){
+  try{texture=mx.getImageData(0,0,mosaic.width,mosaic.height)}
+  catch(e){status.textContent="Tile ETOPO tidak dapat dibaca oleh browser.";return}
+  status.textContent="ETOPO 2022 · NOAA/NCEI · 32 tile WGS84";
+  requestDraw();
+ }).catch(function(){status.textContent="Tile ETOPO gagal dimuat. Muat ulang halaman."});
 }
 function requestDraw(){if(!frame)frame=requestAnimationFrame(render)}
 function render(t){

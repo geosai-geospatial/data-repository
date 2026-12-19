@@ -8,14 +8,14 @@ Menyediakan halaman globe 3D untuk melihat pola hipsometri global—elevasi dara
 
 Halaman menggunakan **ETOPO 2022 Ice Surface** dari NOAA/NCEI melalui layanan raster relief global dalam WGS84.
 
-ETOPO 2022 menggabungkan topografi daratan, batimetri, dan garis pantai dalam satu model global. Karena halaman hanya membutuhkan tampilan, browser memanggil raster relief siap-render dari layanan peta publik; halaman tidak membawa GeoTIFF global berukuran besar ke repositori.
+ETOPO 2022 menggabungkan topografi daratan, batimetri, dan garis pantai dalam satu model global. Karena halaman hanya membutuhkan tampilan, browser memanggil mosaik tile relief siap-render dari layanan peta publik; halaman tidak membawa GeoTIFF global berukuran besar ke repositori.
 
 ## Alur kerja manusia
 
 1. Pengguna membuka halaman **Hipsometri Global 3D**.
 2. JavaScript meminta satu raster global ETOPO 2022 dari layanan NOAA/ArcGIS.
-3. Raster dimuat ke canvas sebagai tekstur equirectangular.
-4. Canvas memproyeksikan tekstur tersebut ke permukaan globe secara ortografis.
+3. Tile ETOPO dimuat dan disusun menjadi mosaik equirectangular di canvas offscreen.
+4. Canvas memproyeksikan mosaik tersebut ke permukaan globe secara ortografis.
 5. Pengguna dapat memutar globe, melakukan zoom, menampilkan graticule, mengatur pembesaran tampilan, dan mengaktifkan rotasi otomatis.
 6. Informasi sumber dan keterbatasan ditampilkan setelah viewer.
 

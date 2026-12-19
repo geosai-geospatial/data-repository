@@ -13,10 +13,10 @@ ETOPO 2022 menggabungkan topografi daratan, batimetri, dan garis pantai dalam sa
 ## Alur kerja manusia
 
 1. Pengguna membuka halaman **Hipsometri Global 3D**.
-2. JavaScript meminta satu raster global ETOPO 2022 dari layanan NOAA/ArcGIS.
+2. JavaScript meminta 32 tile relief ETOPO 2022 (level 2, grid 8 × 4) dari layanan WGS84 NOAA/ArcGIS.
 3. Tile ETOPO dimuat dan disusun menjadi mosaik equirectangular di canvas offscreen.
-4. Canvas memproyeksikan mosaik tersebut ke permukaan globe secara ortografis.
-5. Pengguna dapat memutar globe, melakukan zoom, menampilkan graticule, mengatur pembesaran tampilan, dan mengaktifkan rotasi otomatis.
+4. Canvas memproyeksikan mosaik ke permukaan bola secara ortografis dengan basis kamera yang sama untuk raster dan graticule. Raster digambar pada buffer terpisah lalu dikomposisikan dalam koordinat CSS, agar ukuran dan pusatnya konsisten pada setiap device pixel ratio (DPR).
+5. Pengguna dapat memutar globe, melakukan zoom, menampilkan graticule, mengatur intensitas pencahayaan relief, dan mengaktifkan rotasi otomatis.
 6. Informasi sumber dan keterbatasan ditampilkan setelah viewer.
 
 ## Prinsip UI
@@ -25,15 +25,15 @@ ETOPO 2022 menggabungkan topografi daratan, batimetri, dan garis pantai dalam sa
 - Desktop memakai viewer besar di kiri dan kontrol ringkas di kanan.
 - Ponsel menampilkan viewer lebih dahulu, lalu kontrol dan penjelasan.
 - Header, navigasi, logo, mode gelap, tombol, dan panel mengikuti pola GeoSAI yang sudah ada.
-- Pembesaran relief diberi label sebagai skala visual; tidak boleh dibaca sebagai perubahan tinggi topografi yang baru dihitung.
+- Pengaturan kontras hanya mengubah intensitas pencahayaan; bentuk bola tidak mengalami deformasi berdasarkan elevasi.
 
 ## Batasan interpretasi
 
-Halaman ini menggunakan raster relief berwarna siap-render. Warna merepresentasikan elevasi/kedalaman dan hillshade ETOPO, sedangkan bentuk globe digunakan untuk konteks tiga dimensi. Ini adalah alat eksplorasi visual, bukan pengganti analisis DEM, navigasi, survei, atau estimasi elevasi titik.
+Halaman ini menggunakan raster relief berwarna siap-render. Warna mengikuti elevasi/kedalaman dan hillshade ETOPO secara kualitatif; legenda bukan skala elevasi numerik, sedangkan bentuk globe digunakan untuk konteks tiga dimensi. Ini adalah alat eksplorasi visual, bukan pengganti analisis DEM, navigasi, survei, atau estimasi elevasi titik.
 
 ## Verifikasi yang perlu dilakukan
 
-- Globe tidak kosong setelah raster selesai dimuat.
+- Globe tidak kosong setelah raster selesai dimuat; raster dan graticule harus bertumpuk tepat pada DPR 1, 2, dan layar ber-DPR lebih tinggi.
 - Globe tetap utuh pada desktop dan ponsel tanpa overflow horizontal.
 - Drag, panah, zoom, reset, tampak samping, graticule, dan rotasi bekerja.
 - Mode terang/gelap tetap konsisten dengan halaman GeoSAI lain.

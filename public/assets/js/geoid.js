@@ -56,7 +56,8 @@
     coastLines.push(line);
   }
   // Start centered over Africa/Europe and the Indian Ocean low.
-  let yaw=-1.05, pitch=-.24, zoom=1, exaggeration=12000, opacity=.15;
+  const DEFAULT_ZOOM=1.4;
+  let yaw=-1.05, pitch=-.24, zoom=DEFAULT_ZOOM, exaggeration=12000, opacity=.15;
   let showE=true, showG=true, showCoast=true, spin=false, frame=0, lastTime=0;
   const pointers=new Map();
   const MIN_ZOOM=.65, MAX_ZOOM=1.55;
@@ -208,8 +209,8 @@
     q("exaggeration").value="1";q("exaggeration").oninput();
   };
   q("spin").onchange=function(){spin=this.checked;lastTime=0;requestDraw();};
-  q("reset-view").onclick=function(){yaw=-1.05;pitch=-.24;zoom=1;requestDraw();};
-  q("side-view").onclick=function(){yaw=Math.PI/2;pitch=0;zoom=1;requestDraw();};
+  q("reset-view").onclick=function(){yaw=-1.05;pitch=-.24;zoom=DEFAULT_ZOOM;requestDraw();};
+  q("side-view").onclick=function(){yaw=Math.PI/2;pitch=0;zoom=DEFAULT_ZOOM;requestDraw();};
   if(window.ResizeObserver){
     const observer=new ResizeObserver(requestDraw);
     for(const element of [canvas,status,caption])observer.observe(element);

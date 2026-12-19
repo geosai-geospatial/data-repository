@@ -35,7 +35,7 @@ function paint(w,h){
   const cyaw=Math.cos(yaw),syaw=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const x1=cyaw*x-syaw*z,z1=syaw*x+cyaw*z,y1=cp*y-sp*z1,z2=sp*y+cp*z1;
   const lat=Math.asin(clamp(y1,-1,1)),lon=Math.atan2(x1,z2),col=sample(lon,lat);
-  const light=clamp(.62+.38*(.45*x+.6*y+.85*nz),.28,1);
+  const light=clamp((.62+.38*(.45*x+.6*y+.85*nz))*scale,.18,1);
   img.data[ii]=Math.round(col[0]*light);img.data[ii+1]=Math.round(col[1]*light);img.data[ii+2]=Math.round(col[2]*light);img.data[ii+3]=255;
  }
  ctx.putImageData(img,Math.round(cx-r),Math.round(cy-r));

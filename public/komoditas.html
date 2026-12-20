@@ -29,7 +29,7 @@
     </div>
   </div>
   <div class="crop-stage">
-    <canvas id="crop-canvas" tabindex="0" aria-label="Globe pertanian 3D. Seret atau gunakan panah untuk berputar; tekan Enter untuk memilih pusat globe.">Canvas tidak tersedia.</canvas>
+    <canvas id="crop-canvas" tabindex="0" aria-label="Globe pertanian 3D. Seret atau gunakan panah untuk berputar; cubit, scroll, atau tekan + dan − untuk zoom; tekan Enter untuk memilih pusat globe.">Canvas tidak tersedia.</canvas>
     <div class="crop-stage-error" id="crop-error" role="alert" hidden></div>
     <noscript><p>Aktifkan JavaScript untuk membuka globe.</p></noscript>
   </div>
@@ -37,7 +37,7 @@
     <div class="crop-scale-title"><strong id="crop-legend-title">Kelompok tanaman dominan</strong><span>2020 · luas fisik (ha/sel)</span></div>
     <div id="crop-legend" class="crop-legend" aria-label="Legenda tanaman"></div>
     <div class="crop-bottom-row"><span>Geser: putar · cubit/scroll: zoom · ketuk: detail</span><span class="crop-nodata"><i></i> Tanpa estimasi</span></div>
-    <div class="crop-options"><label><input id="crop-coast" type="checkbox" checked> Garis pantai</label><label><input id="crop-grid" type="checkbox"> Kisi 30°</label><label><input id="crop-spin" type="checkbox"> Rotasi</label><button type="button" id="crop-minus" aria-label="Perkecil">−</button><button type="button" id="crop-plus" aria-label="Perbesar">+</button></div>
+    <div class="crop-options"><label><input id="crop-coast" type="checkbox" checked> Garis pantai</label><label><input id="crop-grid" type="checkbox"> Kisi 30°</label><label><input id="crop-spin" type="checkbox"> Rotasi</label><span class="crop-zoom" role="group" aria-label="Zoom globe"><button type="button" id="crop-minus" aria-label="Perkecil">−</button><output id="crop-zoom-level" aria-label="Tingkat zoom" title="Pembesaran relatif terhadap tampilan globe penuh (1×)">1×</output><button type="button" id="crop-plus" aria-label="Perbesar">+</button></span></div>
     <div class="crop-mobile-value" id="crop-mobile-value" aria-live="polite">Ketuk globe untuk melihat komoditas.</div>
   </div>
 </section>
@@ -50,7 +50,7 @@
   <h2>Komoditas dunia</h2>
   <dl><dt>Sumber</dt><dd>IFPRI MapSPAM 2020 v2r2</dd><dt>Tanaman</dt><dd>46 tanaman/kelompok</dd><dt>Resolusi asli</dt><dd>5′ (~9 km di ekuator)</dd><dt>Teknologi</dt><dd>Irigasi + tadah hujan</dd></dl>
   <details open><summary>Cara membaca</summary><p>Mode dominan memilih tanaman/kelompok dengan luas fisik terbesar pada setiap sel, lalu mewarnai berdasarkan kelompoknya. Ketuk sel untuk melihat nama dan luas tanaman. Pilih satu tanaman untuk melihat persebaran luasnya, termasuk di lokasi yang tidak didominasinya.</p></details>
-  <details><summary>Sumber &amp; batasan</summary><p>Estimasi model berbasis statistik pertanian dan alokasi spasial, bukan batas kebun aktual, nilai ekspor, produktivitas, atau kesesuaian lahan. “Lainnya” merupakan kelompok agregat sumber. Sel dengan estimasi sama diurutkan berdasarkan urutan band. Luas dibulatkan ke ha; nilai positif di bawah 1 ha ditandai tersendiri. Tanpa estimasi tidak sama dengan nol.</p><p><a href="https://doi.org/10.7910/DVN/SWPENT">IFPRI MapSPAM</a> · <a href="https://cgiar-climate-data-hub.github.io/catalog/spam2020/">COG dan metadata CGIAR</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://www.naturalearthdata.com/">Garis pantai Natural Earth</a>.</p></details>
+  <details><summary>Sumber &amp; batasan</summary><p>Estimasi model berbasis statistik pertanian dan alokasi spasial, bukan batas kebun aktual, nilai ekspor, produktivitas, atau kesesuaian lahan. “Lainnya” merupakan kelompok agregat sumber. Sel dengan estimasi sama diurutkan berdasarkan urutan band. Luas dibulatkan ke ha; nilai positif di bawah 1 ha ditandai tersendiri. Zoom hingga 16× tidak menambah resolusi asli data. Tanpa estimasi tidak sama dengan nol.</p><p><a href="https://doi.org/10.7910/DVN/SWPENT">IFPRI MapSPAM</a> · <a href="https://cgiar-climate-data-hub.github.io/catalog/spam2020/">COG dan metadata CGIAR</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://www.naturalearthdata.com/">Garis pantai Natural Earth</a>.</p></details>
   <p><a href="ecoregions.html">Bandingkan dengan Ekoregion Dunia 3D</a></p>
 </aside>
 </div>

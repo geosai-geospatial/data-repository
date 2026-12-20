@@ -92,3 +92,9 @@
  .crop-legend[data-mode="dominant"] div{font-size:9px;gap:2px}
  .crop-legend[data-mode="dominant"] i{width:7px;height:7px}
 }
+
+.crop-zoom{display:inline-flex;align-items:center;gap:4px;flex:none}
+#crop-zoom-level{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:30px;padding:2px 5px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text)}
+.crop-zoom button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:765px){#crop-zoom-level{height:40px}}
+@media(max-height:450px){#crop-zoom-level{height:26px}}

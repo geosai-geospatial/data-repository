@@ -18,6 +18,13 @@ on:
       - public/assets/js/app.js
       - public/assets/css/style.css
       - test/ecoregions.test.js
+      - scripts/build-rainfall.py
+      - public/curah-hujan.html
+      - public/assets/js/rainfall.js
+      - public/assets/css/rainfall.css
+      - test/rainfall.test.js
+      - test/rainfall-browser.js
+      - public/index.html
   workflow_dispatch:
 
 permissions:
@@ -40,6 +47,13 @@ jobs:
         run: node scripts/validate-datasets.js
       - name: Check ecoregion viewer
         run: node --test test/ecoregions.test.js
+      - name: Check rainfall viewer
+        run: node --test test/rainfall.test.js
+      - uses: actions/cache@v4
+        id: rainfall
+        with:
+          path: public/assets/data/imerg-annual-v07b.bin.gz
+          key: imerg-v07b-200006-202305-${{ hashFiles('scripts/build-rainfall.py') }}
       - uses: actions/cache@v4
         id: carbon-tiles
         with:
@@ -51,10 +65,25 @@ jobs:
           path: public/assets/data/resolve-ecoregions-2017.pmtiles
           key: ecoregions-2017-${{ hashFiles('scripts/build-ecoregions-tiles.py') }}
       - name: Install GDAL
-        if: steps.carbon-tiles.outputs.cache-hit != 'true' || steps.ecoregion-tiles.outputs.cache-hit != 'true'
+        if: steps.carbon-tiles.outputs.cache-hit != 'true' || steps.ecoregion-tiles.outputs.cache-hit != 'true' || steps.rainfall.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y gdal-bin python3-gdal
+      - name: Build NASA IMERG annual climatology
+        if: steps.rainfall.outputs.cache-hit != 'true'
+        run: /usr/bin/python3 scripts/build-rainfall.py --output public/assets/data/imerg-annual-v07b.bin.gz
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: imerg-annual-climatology
+          path: public/assets/data/imerg-annual-v07b.bin.gz
+          if-no-files-found: error
+          compression-level: 0
+      - name: Browser smoke test rainfall globe
+        if: github.event_name == 'pull_request'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rain-test" --no-save playwright-core@1.51.1
+          NODE_PATH="$RUNNER_TEMP/rain-test/node_modules" CHROME_PATH="$(command -v google-chrome)" node test/rainfall-browser.js
       - name: Convert Zenodo GeoPackages to PMTiles
         if: steps.carbon-tiles.outputs.cache-hit != 'true'
         run: |
@@ -111,3 +140,4 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+

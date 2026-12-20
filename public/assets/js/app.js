@@ -83,6 +83,7 @@
       link("proyek-karbon.html", "Proyek Karbon 3D", page === "carbon-projects") +
       link("ecoregions.html", "Ekoregion 3D", page === "ecoregions") +
       link("curah-hujan.html", "Curah Hujan 3D", page === "rainfall") +
+      link("musim.html", "Musim Dunia 3D", page === "seasons") +
       link("contact.html", "Kontak", page === "contact") +
       (page === "admin" ? "" : '<a class="nav-cta" href="contact.html" data-service="">Konsultasi</a>') +
       "</nav></div>";
@@ -635,4 +636,5 @@
     if (page === "contact") renderContact();
   });
 })();
+
 

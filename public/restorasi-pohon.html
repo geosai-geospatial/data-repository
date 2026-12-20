@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f9">
+<meta name="description" content="Globe potensi tambahan tutupan pohon global berdasarkan Bastin et al. (2019).">
+<title>Potensi Restorasi Pohon Global 3D — GeoSAI</title>
+<link rel="icon" href="assets/img/logo-geosai.webp">
+<script src="assets/js/theme.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/restoration.css">
+</head>
+<body data-page="restoration">
+<a class="skip-link" href="#restoration-canvas">Langsung ke globe</a>
+<header class="site-header" id="site-header"></header>
+<main class="restoration-page">
+<div class="container">
+<div class="restoration-layout">
+<section class="restoration-viewer" aria-label="Globe potensi restorasi pohon dunia">
+  <div class="restoration-topline">
+    <div><h1>Potensi Restorasi Pohon Global</h1><p id="restoration-status" role="status">Memuat Bastin et al. (2019)…</p></div>
+    <div class="restoration-tools">
+      <select id="restoration-region" aria-label="Fokus wilayah">
+        <option value="global">Global</option><option value="indonesia">Indonesia</option><option value="africa">Afrika</option><option value="asia">Asia</option><option value="europe">Eropa</option><option value="northAmerica">Amerika Utara</option><option value="southAmerica">Amerika Selatan</option><option value="oceania">Oseania</option>
+      </select>
+      <button class="btn btn-primary" id="restoration-reset" type="button">Atur ulang</button>
+    </div>
+  </div>
+  <div class="restoration-stage">
+    <canvas id="restoration-canvas" tabindex="0" aria-label="Globe restorasi pohon 3D. Seret atau gunakan panah untuk berputar; cubit, scroll, atau tekan + dan − untuk zoom; tekan Enter untuk memilih pusat globe.">Canvas tidak tersedia.</canvas>
+    <div class="restoration-stage-error" id="restoration-error" role="alert" hidden></div>
+    <noscript><p>Aktifkan JavaScript untuk membuka globe.</p></noscript>
+  </div>
+  <div class="restoration-bottom">
+    <div class="restoration-scale-title"><strong id="restoration-legend-title">Potensi tambahan tutupan pohon (%)</strong><span>Bastin et al. (2019)</span></div>
+    <div id="restoration-legend" class="restoration-legend" aria-label="Legenda potensi restorasi"></div>
+    <div class="restoration-bottom-row"><span>Geser: putar · cubit/scroll: zoom · ketuk: detail</span><span class="restoration-nodata"><i></i> Tanpa data</span></div>
+    <div class="restoration-options"><label><input id="restoration-coast" type="checkbox" checked> Garis pantai</label><label><input id="restoration-grid" type="checkbox"> Kisi 30°</label><label><input id="restoration-spin" type="checkbox"> Rotasi</label><span class="restoration-zoom" role="group" aria-label="Zoom globe"><button type="button" id="restoration-minus" aria-label="Perkecil">−</button><output id="restoration-zoom-level" aria-label="Tingkat zoom" title="Pembesaran relatif terhadap tampilan globe penuh (1×)">1×</output><button type="button" id="restoration-plus" aria-label="Perbesar">+</button></span></div>
+    <div class="restoration-mobile-value" id="restoration-mobile-value" aria-live="polite">Ketuk globe untuk melihat nilai.</div>
+  </div>
+</section>
+<aside class="panel restoration-sidebar">
+  <h2>Lokasi terpilih</h2>
+  <p id="restoration-coordinates">Ketuk lokasi pada globe.</p>
+  <div id="restoration-value" class="restoration-value" aria-live="polite">—</div>
+  <p id="restoration-class" class="restoration-muted">Potensi tambahan tutupan pohon (%)</p>
+  <hr>
+  <h2>Potensi restorasi</h2>
+  <dl><dt>Sumber</dt><dd>Bastin et al. (2019), ETH Zurich</dd><dt>Resolusi asli</dt><dd>0,01° (~1,1 km di ekuator)</dd><dt>Grid tampilan</dt><dd>0,05° (~5,6 km di ekuator)</dd><dt>Penggunaan</dt><dd>Edukasi nonkomersial</dd></dl>
+  <details open><summary>Cara membaca</summary><p>Warna menunjukkan estimasi tambahan persentase tutupan pohon setelah memperhitungkan tutupan pohon yang ada, lahan pertanian, dan perkotaan dalam model 2019. Nilai 50% berarti potensi tambahan kanopi sekitar separuh luas sel, bukan probabilitas keberhasilan restorasi.</p></details>
+  <details><summary>Sumber &amp; batasan</summary><p>Rata-rata piksel valid pada grid 0,05°, dibulatkan ke 0,5 poin persentase. Nol hasil pembulatan berbeda dari tanpa data (piksel NaN pada raster sumber, termasuk wilayah yang tidak memiliki estimasi). Zoom tidak meningkatkan resolusi. Model bukan data lapangan aktual, kelayakan ARR, rekomendasi penanaman atau estimasi kredit karbon. Perhatikan ekosistem alami non-hutan, hak lahan, dan perubahan penggunaan lahan sejak 2019.</p><p><a href="https://doi.org/10.1126/science.aax0848">Publikasi Science</a> · <a href="https://doi.org/10.3929/ethz-b-000350258">Data ETH Zurich</a> · <a href="https://rightsstatements.org/page/InC-NC/1.0/">Penggunaan nonkomersial</a> · <a href="https://www.naturalearthdata.com/">Garis pantai Natural Earth</a>.</p></details>
+</aside>
+</div>
+</div>
+</main>
+<footer class="site-footer" id="site-footer"></footer>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/geoiddata.js"></script>
+<script src="assets/js/restoration.js"></script>
+</body>
+</html>

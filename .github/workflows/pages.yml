@@ -37,6 +37,13 @@ on:
       - public/assets/css/crops.css
       - test/crops.test.js
       - test/crops-browser.js
+      - scripts/build-restoration.py
+      - public/restorasi-pohon.html
+      - public/assets/js/restoration.js
+      - public/assets/css/restoration.css
+      - test/restoration.test.js
+      - test/restoration-browser.js
+      - test/restoration-raster.py
   workflow_dispatch:
 
 permissions:
@@ -52,7 +59,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - name: Check datasets.json
@@ -88,11 +95,33 @@ jobs:
         with:
           path: public/assets/data/resolve-ecoregions-2017.pmtiles
           key: ecoregions-2017-${{ hashFiles('scripts/build-ecoregions-tiles.py') }}
+      - uses: actions/cache@v4
+        id: restoration
+        with:
+          path: public/assets/data/bastin-restoration-2019.bin.gz
+          key: ethz-bastin-2019-restoration-005-${{ hashFiles('scripts/build-restoration.py') }}
       - name: Install GDAL
-        if: steps.carbon-tiles.outputs.cache-hit != 'true' || steps.ecoregion-tiles.outputs.cache-hit != 'true' || steps.rainfall.outputs.cache-hit != 'true' || steps.seasons.outputs.cache-hit != 'true' || steps.crops.outputs.cache-hit != 'true'
+        if: steps.carbon-tiles.outputs.cache-hit != 'true' || steps.ecoregion-tiles.outputs.cache-hit != 'true' || steps.rainfall.outputs.cache-hit != 'true' || steps.seasons.outputs.cache-hit != 'true' || steps.crops.outputs.cache-hit != 'true' || steps.restoration.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y gdal-bin python3-gdal
+      - name: Validate NaN resampling
+        if: steps.restoration.outputs.cache-hit != 'true'
+        run: /usr/bin/python3 test/restoration-raster.py
+      - name: Build Bastin restoration raster (noncommercial educational use)
+        if: steps.restoration.outputs.cache-hit != 'true'
+        run: /usr/bin/python3 scripts/build-restoration.py --output public/assets/data/bastin-restoration-2019.bin.gz
+      - name: Check restoration raster and viewer
+        run: |
+          test -s public/assets/data/bastin-restoration-2019.bin.gz
+          node --test test/restoration.test.js
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: bastin-restoration-2019-educational
+          path: public/assets/data/bastin-restoration-2019.bin.gz
+          if-no-files-found: error
+          compression-level: 0
       - name: Build MapSPAM 2020 physical area layers
         if: steps.crops.outputs.cache-hit != 'true'
         run: /usr/bin/python3 scripts/build-crops.py --output public/assets/data/mapspam2020
@@ -132,6 +161,17 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/rain-test" --no-save playwright-core@1.51.1
           NODE_PATH="$RUNNER_TEMP/rain-test/node_modules" CHROME_PATH="$(command -v google-chrome)" node test/rainfall-browser.js
+      - name: Browser smoke test restoration globe
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p "$RUNNER_TEMP/restoration-preview"
+          SCREEN_DIR="$RUNNER_TEMP/restoration-preview" NODE_PATH="$RUNNER_TEMP/rain-test/node_modules" CHROME_PATH="$(command -v google-chrome)" node test/restoration-browser.js
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: restoration-globe-preview
+          path: ${{ runner.temp }}/restoration-preview
+          if-no-files-found: error
       - name: Browser smoke test seasons globe
         if: github.event_name == 'pull_request'
         run: NODE_PATH="$RUNNER_TEMP/rain-test/node_modules" CHROME_PATH="$(command -v google-chrome)" node test/seasons-browser.js

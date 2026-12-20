@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f9">
+<meta name="description" content="Globe presipitasi tahunan rata-rata dunia dari NASA IMERG V07B, Juni 2000–Mei 2023.">
+<title>Curah Hujan Global 3D — GeoSAI</title>
+<link rel="icon" href="assets/img/logo-geosai.webp">
+<script src="assets/js/theme.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/rainfall.css">
+</head>
+<body data-page="rainfall">
+<a class="skip-link" href="#rain-canvas">Langsung ke globe</a>
+<header class="site-header" id="site-header"></header>
+<main class="rain-page">
+<div class="container">
+<div class="rain-layout">
+<section class="rain-viewer" aria-label="Globe curah hujan global">
+  <div class="rain-topline">
+    <div><h1>Curah Hujan Global</h1><p id="rain-status" role="status">Memuat NASA IMERG…</p></div>
+    <div class="rain-tools">
+      <select id="rain-region" aria-label="Fokus wilayah">
+        <option value="global">Global</option><option value="indonesia">Indonesia</option>
+        <option value="africa">Afrika</option><option value="asia">Asia</option><option value="europe">Eropa</option>
+        <option value="northAmerica">Amerika Utara</option><option value="southAmerica">Amerika Selatan</option><option value="oceania">Oseania</option><option value="antarctica">Antarktika</option>
+      </select>
+      <button class="btn btn-primary" id="rain-reset" type="button">Atur ulang</button>
+    </div>
+  </div>
+  <div class="rain-stage">
+    <canvas id="rain-canvas" tabindex="0" aria-label="Globe presipitasi 3D. Seret atau gunakan panah untuk berputar; tekan Enter untuk memilih pusat globe.">Canvas tidak tersedia.</canvas>
+    <div class="rain-stage-error" id="rain-error" role="alert" hidden></div>
+  </div>
+  <div class="rain-bottom">
+    <div class="rain-scale-title"><strong>Presipitasi tahunan (mm/tahun)</strong><span>Juni 2000–Mei 2023</span></div>
+    <div id="rain-legend" class="rain-legend" aria-label="Legenda presipitasi"></div>
+    <div class="rain-bottom-row"><span>Geser: putar · cubit/scroll: zoom · ketuk: nilai</span><span class="rain-nodata"><i></i> Tanpa data</span></div>
+    <div class="rain-options"><label><input id="rain-coast" type="checkbox" checked> Garis pantai</label><label><input id="rain-grid" type="checkbox"> Kisi 30°</label><label><input id="rain-spin" type="checkbox"> Rotasi</label><button type="button" id="rain-minus" aria-label="Perkecil">−</button><button type="button" id="rain-plus" aria-label="Perbesar">+</button></div>
+    <div class="rain-mobile-value" id="rain-mobile-value" aria-live="polite">Ketuk globe untuk melihat nilai lokasi.</div>
+  </div>
+</section>
+<aside class="panel rain-sidebar">
+  <h2>Lokasi terpilih</h2>
+  <p id="rain-coordinates">Ketuk lokasi pada globe.</p>
+  <div id="rain-value" class="rain-value" aria-live="polite">—</div>
+  <p id="rain-class" class="rain-muted">mm/tahun</p>
+  <hr>
+  <h2>Klimatologi global</h2>
+  <dl><dt>Sumber</dt><dd>NASA GPM IMERG V07B Final</dd><dt>Periode</dt><dd>Juni 2000–Mei 2023 (23 tahun)</dd><dt>Resolusi</dt><dd>0,1° (~11 km di ekuator)</dd><dt>Cakupan</dt><dd>Daratan dan lautan</dd></dl>
+  <details open><summary>Cara membaca</summary><p>Bandingkan sabuk basah tropis, gurun subtropis dan wilayah berpresipitasi rendah di kutub. Warna menunjukkan total tahunan rata-rata, bukan hujan tahun tertentu atau prediksi cuaca.</p></details>
+  <details><summary>Sumber &amp; keterbatasan</summary><p>Presipitasi mencakup hujan dan ekuivalen air salju. Ketidakpastian lebih besar di wilayah bersalju/es, pesisir, dan pegunungan. Nilai sel bukan pengukuran stasiun.</p><p>Grid asli; pembulatan 1 mm. Warna dikelompokkan untuk konteks global. Garis pantai Natural Earth.</p><p><a href="https://gpm.nasa.gov/data/imerg/precipitation-climatology">NASA — data klimatologi</a> · <a href="https://gpm.nasa.gov/resources/documents/geotiff-files-version-7-final-imerg-climatology">Dokumentasi GeoTIFF</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p></details>
+</aside>
+</div>
+</div>
+</main>
+<footer class="site-footer" id="site-footer"></footer>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/geoiddata.js"></script>
+<script src="assets/js/rainfall.js"></script>
+</body>
+</html>

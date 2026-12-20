@@ -3,6 +3,8 @@ import argparse
 import json
 import re
 import shutil
+import sqlite3
+import subprocess
 import tempfile
 import urllib.parse
 import urllib.request
@@ -95,18 +97,32 @@ def build(output, local_input=None):
         validate(source)
         staged = folder / "ecoregions.gpkg"
         stage_polygons(source, staged)
+        mbtiles = folder / "ecoregions.mbtiles"
         archive = folder / output.name
-        result = gdal.VectorTranslate(str(archive), str(staged), format="PMTiles",
+        # Ubuntu 24.04's GDAL PMTiles reader/writer can fail on multi-level
+        # directory indexes ("Non increasing tile_id"). Use GDAL only to
+        # generate MVT tiles, then pack them using the official PMTiles CLI.
+        result = gdal.VectorTranslate(str(mbtiles), str(staged), format="MVT",
             layers=["ecoregions"], datasetCreationOptions=[
-                "NAME=RESOLVE Ecoregions 2017", "MINZOOM=0", "MAXZOOM=7",
+                "FORMAT=MBTILES", "NAME=RESOLVE Ecoregions 2017", "MINZOOM=0", "MAXZOOM=7",
                 "SIMPLIFICATION=1", "SIMPLIFICATION_MAX_ZOOM=1", "MAX_SIZE=2000000"])
         result = None
-        check = gdal.OpenEx(str(archive), gdal.OF_VECTOR, open_options=["ZOOM_LEVEL=0"])
-        layer = check.GetLayerByName("ecoregions")
-        if layer is None or layer.GetFeatureCount() == 0:
-            raise ValueError("Empty global tile")
-        layer = None
-        check = None
+        with sqlite3.connect(mbtiles) as db:
+            meta = dict(db.execute("SELECT name, value FROM metadata"))
+            layers = json.loads(meta["json"])["vector_layers"]
+            if not any(layer["id"] == "ecoregions" for layer in layers):
+                raise ValueError("Missing ecoregions vector layer")
+            global_tile = db.execute(
+                "SELECT tile_data FROM tiles WHERE zoom_level=0 AND tile_column=0 AND tile_row=0"
+            ).fetchone()
+            if not global_tile or not global_tile[0]:
+                raise ValueError("Empty global tile")
+        subprocess.run(["pmtiles", "convert", str(mbtiles), str(archive)], check=True)
+        subprocess.run(["pmtiles", "verify", str(archive)], check=True)
+        tile = subprocess.run(["pmtiles", "tile", str(archive), "0", "0", "0"],
+                              check=True, capture_output=True).stdout
+        if not tile:
+            raise ValueError("PMTiles global tile cannot be read")
         archive.replace(output)
         print(f"846 ecoregions + Rock and Ice · {output.stat().st_size:,} bytes", flush=True)
 

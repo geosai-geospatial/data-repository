@@ -60,6 +60,15 @@ jobs:
         run: |
           /usr/bin/python3 scripts/build-carbon-tiles.py --zenodo \
             --output public/assets/data/carbon-projects-zenodo-v1.pmtiles
+      - name: Install verified PMTiles CLI
+        if: steps.ecoregion-tiles.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/pmtiles-bin"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/go-pmtiles.tar.gz" \
+            https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz
+          echo "3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f  $RUNNER_TEMP/go-pmtiles.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/go-pmtiles.tar.gz" -C "$RUNNER_TEMP/pmtiles-bin" pmtiles
+          echo "$RUNNER_TEMP/pmtiles-bin" >> "$GITHUB_PATH"
       - name: Build RESOLVE Ecoregions PMTiles
         if: steps.ecoregion-tiles.outputs.cache-hit != 'true'
         run: |

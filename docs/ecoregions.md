@@ -12,11 +12,11 @@
 ## Alur teknis
 
 1. GitHub Actions mengambil poligon WGS 84 dari layanan RESOLVE 2017, dengan generalisasi 0,04° dan tujuh atribut untuk tampilan dan identifikasi. Skrip memeriksa 847 ID unik dan jenis geometri.
-2. GDAL memperbaiki geometri poligon yang tidak valid dan mengubahnya menjadi PMTiles vektor untuk zoom 0–7; cache build menghindari pengunduhan dan konversi kembali.
+2. GDAL memperbaiki geometri poligon yang tidak valid dan membuat ubin vektor MBTiles untuk zoom 0–7. PMTiles CLI resmi mengemas dan memvalidasi arsip PMTiles agar kompatibel dengan GDAL 3.8 di GitHub Actions; cache build menghindari pengunduhan dan konversi kembali.
 3. GitHub Pages menyajikan arsip statis. MapLibre GL JS 5.6.2 membaca ubin menggunakan PMTiles 4.3.0 di browser, dengan fallback unduhan arsip penuh jika server tidak mendukung permintaan byte range. Tidak diperlukan server GIS khusus atau autentikasi.
 4. Warna asli `COLOR` (ekoregion) atau `COLOR_BIO` (bioma) digunakan. Klik poligon untuk melihat nama, ID, bioma, dan realm.
 
-Jalankan ulang dengan GDAL yang mendukung PMTiles dan binding Python:
+Jalankan ulang dengan GDAL (driver MVT dan binding Python) dan [PMTiles CLI](https://docs.protomaps.com/pmtiles/cli) v1.31.2 pada PATH:
 
 ```sh
 /usr/bin/python3 scripts/build-ecoregions-tiles.py \

@@ -20,7 +20,7 @@ def pack(data):
     valid = np.isfinite(data) & (data >= 0)
     result = np.full(data.shape, NODATA, dtype="<u2")
     result[valid] = np.rint(data[valid]).astype("<u2")
-    result[valid & (data > 0) & (data < .5)] = TRACE
+    result[valid & (data > 0) & (data < 1)] = TRACE
     return result
 
 def write(path, *arrays):

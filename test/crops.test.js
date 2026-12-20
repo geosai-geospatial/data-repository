@@ -21,5 +21,6 @@ test("actual packaged COG crop values when generated", {skip:!fs.existsSync(path
  for(const [code] of crops)assert(fs.statSync(path.join(root,"crop-"+code+".bin.gz")).size>100);
  const d=load("dominant",true),rice=load("crop-rice",false),java=index(-7.65,110.35);
  assert.equal(d.ids[java],44);assert.equal(d.values[java],2716);assert.equal(rice.values[java],1212);
+ assert.equal(load("crop-whea",false).values[index(67.70833333333333,24.875)],TRACE,"positive 0.5 ha must not become zero");
  assert.equal(d.ids[index(0,-140)],255);assert.equal(rice.values[index(0,-140)],NODATA);
 });

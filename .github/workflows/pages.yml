@@ -141,7 +141,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/crop-preview"
           SCREEN_DIR="$RUNNER_TEMP/crop-preview" NODE_PATH="$RUNNER_TEMP/rain-test/node_modules" CHROME_PATH="$(command -v google-chrome)" node test/crops-browser.js
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request'
         with:
           name: mapspam-globe-preview
           path: ${{ runner.temp }}/crop-preview

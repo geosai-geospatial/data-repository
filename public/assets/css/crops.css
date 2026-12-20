@@ -51,3 +51,23 @@
 .crop-stage{background:radial-gradient(ellipse at center,#19364a,#071321 76%)}
 @media(max-width:765px){.crop-tools select{max-width:100%;min-width:0}.crop-tools{width:100%}.crop-legend{grid-template-columns:repeat(4,minmax(0,1fr))}.crop-legend div{font-size:9px}}
 @media(max-height:420px){.crop-legend{grid-template-columns:repeat(6,minmax(0,1fr))}.crop-legend i{height:6px;margin-bottom:1px}.crop-options{margin-top:0}.crop-options label{min-height:20px}.crop-tools select{max-width:180px}.crop-bottom-row{display:none}.crop-mobile-value{display:none}}
+/* On short landscape screens prioritize the globe over the side panel.
+   The sidebar follows below, rather than squeezing the viewer's stage. */
+@media(max-height:450px) and (max-width:1100px){
+ .crop-page{padding:6px 0 16px}
+ .crop-page>.container{padding:0 8px}
+ .crop-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto;gap:8px}
+ .crop-viewer{height:calc(100vh - var(--crop-header) - 12px);height:calc(100dvh - var(--crop-header) - 12px)}
+ .crop-sidebar{max-height:none;overflow:visible}
+ .crop-topline{padding:4px 8px}
+ .crop-topline h1{font-size:18px}
+ .crop-tools{width:auto;gap:4px}
+ .crop-tools select,.crop-tools .btn{min-height:30px}
+ .crop-bottom{padding:4px 8px}
+ .crop-bottom-row,.crop-mobile-value{display:none}
+ .crop-legend{grid-template-columns:repeat(13,minmax(0,1fr));margin:3px 0}
+ .crop-legend div{font-size:9px}
+ .crop-legend i{height:6px;margin-bottom:2px}
+ .crop-options label{min-height:22px}
+ .crop-options button{min-height:26px;padding:2px 7px}
+}

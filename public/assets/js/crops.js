@@ -118,7 +118,7 @@ function select(geo){
  selected=geo;const [lat,lon]=geo,cell=index(lat,lon),val=data.values[cell],id=data.ids?data.ids[cell]:null;
  const display=fmtCoord.format(Math.abs(lat))+"° "+(lat>=0?"LU":"LS")+" · "+fmtCoord.format(Math.abs(lon))+"° "+(lon>=0?"BT":"BB");
  const name=data.ids?(id===255?"Tanpa estimasi":id===0?"Tidak ada luas positif":crops[id-1]?.[1]||"Tanpa estimasi"):crops.find(c=>c[0]===layerInput.value)?.[1];
- const area=val===NODATA?"Tanpa estimasi":val===TRACE?"<0,5 ha":fmt.format(val)+" ha";
+ const area=val===NODATA?"Tanpa estimasi":val===TRACE?"<1 ha":fmt.format(val)+" ha";
  q("crop-coordinates").textContent=display;q("crop-value").textContent=name;
  q("crop-class").textContent=area+(val===NODATA?"":" / sel");
  q("crop-mobile-value").textContent=name+" · "+area;requestDraw();

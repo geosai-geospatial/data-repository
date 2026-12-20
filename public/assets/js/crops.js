@@ -1,6 +1,7 @@
 (function(root){
 "use strict";
 const WIDTH=4320,HEIGHT=2160,NODATA=65535,TRACE=65534,RAD=Math.PI/180;
+const ZOOM_MIN=.5,ZOOM_MAX=16,ZOOM_STEP=1.4,MAX_RASTER_PIXELS=850*850;
 const groups=[
  ["Serealia","#e1b94d"],["Umbi","#be8aef"],["Kacang","#e77b91"],
  ["Minyak","#45b596"],["Gula","#e79042"],["Serat","#8caedb"],
@@ -25,6 +26,17 @@ const rgb=s=>s.slice(1).match(/../g).map(x=>parseInt(x,16));
 const colors=classes.map(c=>rgb(c[2])),groupColors=groups.map(g=>rgb(g[1])),missing=rgb("#84919e"),zero=colors[0];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const wrap=n=>((n+180)%360+360)%360-180;
+const limitZoom=n=>clamp(n,ZOOM_MIN,ZOOM_MAX);
+// Rasterize only the visible intersection of the sphere and viewport.
+// At regional zoom, sample new source cells at screen resolution instead of
+// enlarging a fixed, low-resolution image of the entire globe.
+function viewportRaster(w,h,r,dpr){
+ const left=Math.max(0,w/2-r),top=Math.max(0,h/2-r);
+ const right=Math.min(w,w/2+r),bottom=Math.min(h,h/2+r);
+ const width=right-left,height=bottom-top;
+ const scale=Math.min(dpr,1100/Math.max(width,height),Math.sqrt(MAX_RASTER_PIXELS/(width*height)));
+ return {left,top,width,height,nx:Math.max(1,Math.round(width*scale)),ny:Math.max(1,Math.round(height*scale))};
+}
 function index(lat,lon){
  return clamp(Math.floor((90-lat)*12),0,HEIGHT-1)*WIDTH+clamp(Math.floor((wrap(lon)+180)*12),0,WIDTH-1);
 }
@@ -57,7 +69,7 @@ function project(lat,lon,basis){
  const dot=v=>v[0]*p[0]+v[1]*p[1]+v[2]*p[2];
  return [dot(basis.east),dot(basis.north),dot(basis.front)];
 }
-if(typeof module==="object"&&module.exports){module.exports={index,band,category,decode,camera,coords,project,crops,groups,WIDTH,HEIGHT,NODATA,TRACE};return;}
+if(typeof module==="object"&&module.exports){module.exports={index,band,category,decode,camera,coords,project,viewportRaster,limitZoom,crops,groups,WIDTH,HEIGHT,NODATA,TRACE,ZOOM_MIN,ZOOM_MAX};return;}
 const q=id=>document.getElementById(id),canvas=q("crop-canvas"),status=q("crop-status"),error=q("crop-error");
 const ctx=canvas.getContext("2d"),buffer=document.createElement("canvas"),bc=buffer.getContext("2d");
 function fail(message){status.textContent=message;error.textContent=message;error.hidden=false;}
@@ -93,20 +105,21 @@ function render(t){
  const r=Math.min(w,h)*.45*zoom,cx=w/2,cy=h/2,basis=camera(yaw,pitch);geometry={r,cx,cy,basis};
  ctx.clearRect(0,0,w,h);
  if(!data){ctx.fillStyle="#a9bfce";ctx.font="13px system-ui";ctx.textAlign="center";ctx.fillText(error.hidden?"Memuat data komoditas…":"",cx,cy);return;}
- const n=Math.max(1,Math.min(850,Math.ceil(2*r*dpr))),half=n/2;
- if(buffer.width!==n||buffer.height!==n){buffer.width=n;buffer.height=n;}
- const pixels=bc.createImageData(n,n);
- for(let py=0;py<n;py++){
-  const y=1-(py+.5)/half;
-  for(let px=0;px<n;px++){
-   const x=(px+.5)/half-1,geo=coords(x,y,basis);if(!geo)continue;
+ const {left,top,width,height,nx,ny}=viewportRaster(w,h,r,dpr);
+ if(buffer.width!==nx||buffer.height!==ny){buffer.width=nx;buffer.height=ny;}
+ const pixels=bc.createImageData(nx,ny);
+ for(let py=0;py<ny;py++){
+  const y=(cy-top-(py+.5)*height/ny)/r;
+  for(let px=0;px<nx;px++){
+   const x=(left+(px+.5)*width/nx-cx)/r,geo=coords(x,y,basis);if(!geo)continue;
    const cell=index(geo[0],geo[1]),val=data.values[cell],b=band(val),id=data.ids?category(data.ids[cell]):null;
-   const color=data.ids?(id===-1?missing:id===-2?zero:groupColors[id]):b<0?missing:colors[b],i=(py*n+px)*4;
+   const color=data.ids?(id===-1?missing:id===-2?zero:groupColors[id]):b<0?missing:colors[b],i=(py*nx+px)*4;
    pixels.data[i]=color[0];pixels.data[i+1]=color[1];pixels.data[i+2]=color[2];pixels.data[i+3]=255;
   }
  }
  bc.putImageData(pixels,0,0);
- ctx.drawImage(buffer,cx-r,cy-r,2*r,2*r);
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(buffer,left,top,width,height);
  function path(points){ctx.beginPath();let pen=false;for(const [lat,lon] of points){const p=project(lat,lon,basis);if(p[2]>=0){pen?ctx.lineTo(cx+r*p[0],cy-r*p[1]):ctx.moveTo(cx+r*p[0],cy-r*p[1]);pen=true;}else pen=false;}ctx.stroke();}
  if(grid){ctx.strokeStyle="rgba(10,30,48,.30)";ctx.lineWidth=.6;for(let lat=-60;lat<=60;lat+=30)path(Array.from({length:181},(_,i)=>[lat,i*2-180]));for(let lon=-180;lon<180;lon+=30)path(Array.from({length:91},(_,i)=>[i*2-90,lon]));}
  if(coast){ctx.strokeStyle="rgba(13,34,47,.85)";ctx.lineWidth=.85;for(const line of coastlines)path(line);}
@@ -129,18 +142,27 @@ function clearSelection(){
  q("crop-class").textContent="Luas fisik tanaman (ha/sel)";q("crop-mobile-value").textContent="Ketuk globe untuk melihat komoditas.";
 }
 function hit(e){if(!geometry)return null;const box=canvas.getBoundingClientRect(),g=geometry;return coords((e.clientX-box.left-g.cx)/g.r,(g.cy-e.clientY+box.top)/g.r,g.basis);}
-function changeZoom(f){zoom=clamp(zoom*f,.65,1.07);requestDraw();}
-function rotate(dx,dy){yaw+=dx;pitch=clamp(pitch+dy,-Math.PI/2,Math.PI/2);q("crop-region").value="global";requestDraw();}
+const zoomFmt=new Intl.NumberFormat("id-ID",{maximumFractionDigits:2});
+function setZoom(value){
+ zoom=limitZoom(value);
+ q("crop-zoom-level").textContent=zoomFmt.format(zoom)+"×";
+ q("crop-minus").disabled=zoom<=ZOOM_MIN;
+ q("crop-plus").disabled=zoom>=ZOOM_MAX;
+ requestDraw();
+}
+function changeZoom(f){setZoom(zoom*f);}
+function rotate(dx,dy){yaw+=dx/zoom;pitch=clamp(pitch+dy/zoom,-Math.PI/2,Math.PI/2);q("crop-region").value="global";requestDraw();}
 canvas.addEventListener("pointerdown",e=>{if(!pointers.size)moved=false;else moved=true;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener("pointermove",e=>{const old=pointers.get(e.pointerId);if(!old)return;if(Math.hypot(e.clientX-old.startX,e.clientY-old.startY)>5)moved=true;const other=[...pointers].find(([id])=>id!==e.pointerId);if(other){const p=other[1],before=Math.hypot(old.x-p.x,old.y-p.y);if(before)changeZoom(Math.hypot(e.clientX-p.x,e.clientY-p.y)/before);}else if(moved)rotate(-(e.clientX-old.x)*.009,(e.clientY-old.y)*.009);pointers.set(e.pointerId,{...old,x:e.clientX,y:e.clientY});});
 canvas.addEventListener("pointerup",e=>{if(!moved&&pointers.size===1)select(hit(e));pointers.delete(e.pointerId);});
 for(const name of ["pointercancel","lostpointercapture"])canvas.addEventListener(name,e=>pointers.delete(e.pointerId));
 canvas.addEventListener("wheel",e=>{e.preventDefault();changeZoom(Math.exp(-e.deltaY*.001));},{passive:false});
-canvas.addEventListener("keydown",e=>{const commands={ArrowLeft:()=>rotate(-.15,0),ArrowRight:()=>rotate(.15,0),ArrowUp:()=>rotate(0,.15),ArrowDown:()=>rotate(0,-.15),"+":()=>changeZoom(1.15),"-":()=>changeZoom(1/1.15),Enter:()=>select(coords(0,0,camera(yaw,pitch)))};if(commands[e.key]){e.preventDefault();commands[e.key]();}});
-q("crop-region").onchange=function(){const p=regions[this.value];yaw=p[0]*RAD;pitch=p[1]*RAD;zoom=1;requestDraw();};
+canvas.addEventListener("keydown",e=>{const commands={ArrowLeft:()=>rotate(-.15,0),ArrowRight:()=>rotate(.15,0),ArrowUp:()=>rotate(0,.15),ArrowDown:()=>rotate(0,-.15),"+":()=>changeZoom(ZOOM_STEP),"=":()=>changeZoom(ZOOM_STEP),"-":()=>changeZoom(1/ZOOM_STEP),Enter:()=>select(coords(0,0,camera(yaw,pitch)))};if(commands[e.key]){e.preventDefault();commands[e.key]();}});
+q("crop-region").onchange=function(){const p=regions[this.value];yaw=p[0]*RAD;pitch=p[1]*RAD;setZoom(1);};
 q("crop-reset").onclick=()=>{q("crop-region").value="global";q("crop-region").onchange();spin=false;grid=false;coast=!q("crop-coast").disabled;q("crop-spin").checked=false;q("crop-grid").checked=false;q("crop-coast").checked=coast;clearSelection();layerInput.value="dominant";loadLayer();requestDraw();};
 q("crop-spin").onchange=function(){spin=this.checked;last=0;requestDraw();};q("crop-grid").onchange=function(){grid=this.checked;requestDraw();};q("crop-coast").onchange=function(){coast=this.checked;requestDraw();};
-q("crop-plus").onclick=()=>changeZoom(1.12);q("crop-minus").onclick=()=>changeZoom(1/1.12);
+q("crop-plus").onclick=()=>changeZoom(ZOOM_STEP);q("crop-minus").onclick=()=>changeZoom(1/ZOOM_STEP);
+setZoom(1);
 if(root.ResizeObserver){const ro=new ResizeObserver(fit);ro.observe(header);ro.observe(canvas);}else root.addEventListener("resize",fit);
 fit();
 async function loadLayer(){

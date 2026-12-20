@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f9">
+<meta name="description" content="Globe pola musim dunia berdasarkan kelas iklim Köppen–Geiger 1991–2020.">
+<title>Musim Dunia 3D — GeoSAI</title>
+<link rel="icon" href="assets/img/logo-geosai.webp">
+<script src="assets/js/theme.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/seasons.css">
+</head>
+<body data-page="seasons">
+<a class="skip-link" href="#season-canvas">Langsung ke globe</a>
+<header class="site-header" id="site-header"></header>
+<main class="season-page">
+<div class="container">
+<div class="season-layout">
+<section class="season-viewer" aria-label="Globe pola musim dunia">
+  <div class="season-topline">
+    <div><h1>Musim Dunia</h1><p id="season-status" role="status">Memuat Köppen–Geiger…</p></div>
+    <div class="season-tools">
+      <select id="season-region" aria-label="Fokus wilayah">
+        <option value="global">Global</option><option value="indonesia">Indonesia</option>
+        <option value="africa">Afrika</option><option value="asia">Asia</option><option value="europe">Eropa</option>
+        <option value="northAmerica">Amerika Utara</option><option value="southAmerica">Amerika Selatan</option><option value="oceania">Oseania</option><option value="antarctica">Antarktika</option>
+      </select>
+      <button class="btn btn-primary" id="season-reset" type="button">Atur ulang</button>
+    </div>
+  </div>
+  <div class="season-stage">
+    <canvas id="season-canvas" tabindex="0" aria-label="Globe pola musim 3D. Seret atau gunakan panah untuk berputar; tekan Enter untuk memilih pusat globe.">Canvas tidak tersedia.</canvas>
+    <div class="season-stage-error" id="season-error" role="alert" hidden></div>
+  </div>
+  <div class="season-bottom">
+    <div class="season-scale-title"><strong>Pola musim (indikatif)</strong><span>1991–2020</span></div>
+    <div id="season-legend" class="season-legend" aria-label="Legenda pola musim"></div>
+    <div class="season-bottom-row"><span>Geser: putar · cubit/scroll: zoom · ketuk: kelas</span><span class="season-nodata"><i></i> Laut / tanpa data</span></div>
+    <div class="season-options"><label><input id="season-coast" type="checkbox" checked> Garis pantai</label><label><input id="season-grid" type="checkbox"> Kisi 30°</label><label><input id="season-spin" type="checkbox"> Rotasi</label><button type="button" id="season-minus" aria-label="Perkecil">−</button><button type="button" id="season-plus" aria-label="Perbesar">+</button></div>
+    <div class="season-mobile-value" id="season-mobile-value" aria-live="polite">Ketuk globe untuk melihat kelas iklim.</div>
+  </div>
+</section>
+<aside class="panel season-sidebar">
+  <h2>Lokasi terpilih</h2>
+  <p id="season-coordinates">Ketuk lokasi pada globe.</p>
+  <div id="season-value" class="season-value" aria-live="polite">—</div>
+  <p id="season-class" class="season-muted">Kelas iklim</p>
+  <hr>
+  <h2>Pola musim dunia</h2>
+  <dl><dt>Sumber</dt><dd>Köppen–Geiger, Beck dkk. (2023)</dd><dt>Periode</dt><dd>1991–2020</dd><dt>Resolusi globe</dt><dd>0,1° (~11 km di ekuator)</dd></dl>
+  <details open><summary>Cara membaca</summary>
+    <p><strong>2 musim:</strong> iklim monsun dan sabana tropis (Am/Aw), umumnya hujan dan kemarau.</p>
+    <p><strong>4 musim*:</strong> iklim C/D di luar tropis dengan musim panas hangat/panas; pola semi, panas, gugur, dan dingin bersifat indikatif.</p>
+    <p>Tropis basah (Af) tidak memiliki musim kering yang jelas. Iklim kering (B), C/D tropis, subpolar dan kutub ditampilkan terpisah.</p>
+  </details>
+  <details><summary>Sumber &amp; keterbatasan</summary>
+    <p>Ini pengelompokan edukatif GeoSAI, bukan peta jumlah musim resmi. Kelas Köppen–Geiger didasarkan pada klimatologi suhu dan presipitasi, bukan tanggal awal musim. Pola lokal dapat berbeda; di belahan Bumi selatan musim termal berlawanan dengan utara.</p>
+    <p>C/D dalam batas tropis ±23,44° tidak otomatis dianggap 4 musim. C/D di luar tropis dengan subtipe c/d dikelompokkan sebagai subpolar/dingin. Resolusi visual diturunkan dengan tetangga terdekat, sehingga pulau kecil mungkin hilang. Laut tidak diklasifikasikan.</p>
+    <p><a href="https://doi.org/10.1038/s41597-023-02549-6">Beck dkk. (2023)</a> · <a href="https://www.gloh2o.org/koppen/">Dataset GloH2O</a> · <a href="https://data.naturalcapitalalliance.stanford.edu/dataset/sts-b04939b0df93eb3f4305a065933c66122a0edc6fa425b157b99aa7b4b4446d20">COG Stanford NatCap</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Garis pantai Natural Earth.</p>
+  </details>
+</aside>
+</div>
+</div>
+</main>
+<footer class="site-footer" id="site-footer"></footer>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/geoiddata.js"></script>
+<script src="assets/js/seasons.js"></script>
+</body>
+</html>
+

@@ -25,6 +25,12 @@ on:
       - test/rainfall.test.js
       - test/rainfall-browser.js
       - public/index.html
+      - scripts/build-seasons.py
+      - public/musim.html
+      - public/assets/js/seasons.js
+      - public/assets/css/seasons.css
+      - test/seasons.test.js
+      - test/seasons-browser.js
   workflow_dispatch:
 
 permissions:
@@ -49,6 +55,13 @@ jobs:
         run: node --test test/ecoregions.test.js
       - name: Check rainfall viewer
         run: node --test test/rainfall.test.js
+      - name: Check seasons viewer
+        run: node --test test/seasons.test.js
+      - uses: actions/cache@v4
+        id: seasons
+        with:
+          path: public/assets/data/koppen-seasons-1991-2020.bin.gz
+          key: koppen-seasons-1991-2020-${{ hashFiles('scripts/build-seasons.py') }}
       - uses: actions/cache@v4
         id: rainfall
         with:
@@ -65,10 +78,20 @@ jobs:
           path: public/assets/data/resolve-ecoregions-2017.pmtiles
           key: ecoregions-2017-${{ hashFiles('scripts/build-ecoregions-tiles.py') }}
       - name: Install GDAL
-        if: steps.carbon-tiles.outputs.cache-hit != 'true' || steps.ecoregion-tiles.outputs.cache-hit != 'true' || steps.rainfall.outputs.cache-hit != 'true'
+        if: steps.carbon-tiles.outputs.cache-hit != 'true' || steps.ecoregion-tiles.outputs.cache-hit != 'true' || steps.rainfall.outputs.cache-hit != 'true' || steps.seasons.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y gdal-bin python3-gdal
+      - name: Build Köppen–Geiger seasons raster
+        if: steps.seasons.outputs.cache-hit != 'true'
+        run: /usr/bin/python3 scripts/build-seasons.py --output public/assets/data/koppen-seasons-1991-2020.bin.gz
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: koppen-seasons-climatology
+          path: public/assets/data/koppen-seasons-1991-2020.bin.gz
+          if-no-files-found: error
+          compression-level: 0
       - name: Build NASA IMERG annual climatology
         if: steps.rainfall.outputs.cache-hit != 'true'
         run: /usr/bin/python3 scripts/build-rainfall.py --output public/assets/data/imerg-annual-v07b.bin.gz
@@ -84,6 +107,9 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/rain-test" --no-save playwright-core@1.51.1
           NODE_PATH="$RUNNER_TEMP/rain-test/node_modules" CHROME_PATH="$(command -v google-chrome)" node test/rainfall-browser.js
+      - name: Browser smoke test seasons globe
+        if: github.event_name == 'pull_request'
+        run: NODE_PATH="$RUNNER_TEMP/rain-test/node_modules" CHROME_PATH="$(command -v google-chrome)" node test/seasons-browser.js
       - name: Convert Zenodo GeoPackages to PMTiles
         if: steps.carbon-tiles.outputs.cache-hit != 'true'
         run: |
@@ -140,4 +166,5 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
 

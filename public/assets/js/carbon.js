@@ -2,13 +2,35 @@
   "use strict";
 
   const status = document.getElementById("carbon-status");
+  const header = document.getElementById("site-header");
+  const page = document.querySelector(".carbon-page");
+  const stage = document.querySelector(".carbon-stage");
+  function fitViewport() {
+    page.style.setProperty("--carbon-header-height", Math.ceil(header.getBoundingClientRect().height) + "px");
+  }
+  fitViewport();
+  if (window.ResizeObserver) new ResizeObserver(fitViewport).observe(header);
+  else window.addEventListener("resize", fitViewport);
+
+  // Fit the projected globe silhouette, not just its world pixel radius.
+  // MapLibre 5.6.2 uses a 512 px tile, 1.5 × viewport height camera distance
+  // and latitude-adjusted globe radius. Keep a margin around the silhouette.
+  function worldZoom() {
+    const { width, height } = stage.getBoundingClientRect();
+    const projectedRadius = Math.max(1, Math.min(width, height) * 0.43);
+    const ratio = projectedRadius / Math.max(1, height * 1.5);
+    const radius = projectedRadius * (ratio + Math.sqrt(1 + ratio * ratio));
+    const worldSize = 2 * Math.PI * radius * Math.cos(13 * Math.PI / 180);
+    return Math.max(-2, Math.log2(worldSize / 512));
+  }
+  let fittedZoom = worldZoom();
   const locationSelect = document.getElementById("carbon-location");
   const reset = document.getElementById("carbon-reset");
   const save = document.getElementById("carbon-cache");
   const archiveUrl = new URL("assets/data/carbon-projects-zenodo-v1.pmtiles", location.href).href;
   const cacheName = "geosai-carbon-projects";
   const views = {
-    world: { center: [102, 13], zoom: 1.25 },
+    world: { center: [102, 13] },
     indonesia: { center: [118, -2], zoom: 4.2 },
     africa: { center: [22, 1], zoom: 2.4 },
     asia: { center: [99, 30], zoom: 2.4 },
@@ -43,6 +65,8 @@
     map = new maplibregl.Map({
       container: "globe",
       ...views.world,
+      zoom: fittedZoom,
+      minZoom: -2,
       maxZoom: 15,
       renderWorldCopies: false,
       style: {
@@ -76,8 +100,20 @@
   canvas.addEventListener("pointerdown", () => canvas.focus({ preventScroll: true }));
 
   function flyTo(name) {
-    map.flyTo({ ...views[name], bearing: 0, pitch: 0 });
+    map.flyTo({ ...views[name], ...(name === "world" ? { zoom: worldZoom() } : {}), bearing: 0, pitch: 0 });
   }
+
+  // Header changes and orientation changes can resize the stage without a
+  // window resize. Keep the fit-to-globe view fitted; preserve user zoom otherwise.
+  function resizeStage() {
+    const nextZoom = worldZoom();
+    const wasFitted = locationSelect.value === "world" && Math.abs(map.getZoom() - fittedZoom) < 0.08;
+    map.resize();
+    if (wasFitted && Math.abs(nextZoom - fittedZoom) > 0.001) map.jumpTo({ zoom: nextZoom });
+    fittedZoom = nextZoom;
+  }
+  if (window.ResizeObserver) new ResizeObserver(resizeStage).observe(stage);
+  else window.addEventListener("resize", resizeStage);
   locationSelect.addEventListener("change", () => flyTo(locationSelect.value));
   reset.addEventListener("click", () => {
     locationSelect.value = "world";
@@ -216,7 +252,7 @@
       const { archive, metadata, cache, stored } = await openArchive();
       if (!metadata.vector_layers?.some(layer => layer.id === "locations")) throw new Error("Missing locations layer");
       addProjects(archive, metadata);
-      if (!tileFailed) notify("");
+      if (!tileFailed) notify("Arsip proyek dimuat");
       if (cache) {
         save.hidden = false;
         if (stored) {

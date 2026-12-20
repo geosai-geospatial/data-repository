@@ -69,6 +69,7 @@ const layerInput=q("crop-layer"),legend=q("crop-legend");
 for(const [code,name] of crops){const option=document.createElement("option");option.value=code;option.textContent=name;layerInput.append(option);}
 function updateLegend(){
  const dominant=layerInput.value==="dominant";
+ legend.dataset.mode=dominant?"dominant":"single";
  q("crop-legend-title").textContent=dominant?"Kelompok tanaman dominan":"Luas fisik tanaman (ha/sel)";
  legend.replaceChildren();
  const entries=dominant?[...groups,["Nol",classes[0][2]]]:classes.map(c=>[c[3],c[2]]);

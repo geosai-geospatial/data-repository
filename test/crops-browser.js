@@ -17,6 +17,8 @@ const {spawn}=require("node:child_process");
    console.log(width+"×"+height+" canvas: "+Math.round(box.width)+"×"+Math.round(box.height));
    if(process.env.SCREEN_DIR)await page.screenshot({path:process.env.SCREEN_DIR+"/"+width+"x"+height+"-initial.png"});
    assert(box.height>120&&box.width>100,"globe too small");
+   if(width===1366)assert(box.height>330,"desktop toolbar and legend leave too little space");
+   if(width===390)assert(box.height>350,"mobile toolbar and legend leave too little space");
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"horizontal overflow");
    assert(viewer.y+viewer.height<=height+1,"viewer outside viewport");
    assert.equal(await page.locator("#crop-layer option").count(),47);

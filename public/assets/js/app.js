@@ -81,6 +81,7 @@
       link("geoid-ellipsoid.html", "Geoid 3D", page === "geoid") +
       link("hipsometri.html", "Hipsometri 3D", page === "hipsometri") +
       link("proyek-karbon.html", "Proyek Karbon 3D", page === "carbon-projects") +
+      link("ecoregions.html", "Ekoregion 3D", page === "ecoregions") +
       link("contact.html", "Kontak", page === "contact") +
       (page === "admin" ? "" : '<a class="nav-cta" href="contact.html" data-service="">Konsultasi</a>') +
       "</nav></div>";
@@ -92,7 +93,7 @@
     } else { themeButton.hidden = true; }
     var menuButton = header.querySelector(".nav-toggle");
     var nav = header.querySelector(".nav");
-    var mobile = window.matchMedia("(max-width: 1040px)");
+    var mobile = window.matchMedia("(max-width: 1200px)");
 
     function expanded(button) {
       return button.getAttribute("aria-expanded") === "true";

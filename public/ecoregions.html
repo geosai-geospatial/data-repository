@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f9">
+<meta name="description" content="Jelajahi ekoregion daratan dunia berdasarkan RESOLVE Ecoregions 2017 pada globe 3D.">
+<link rel="icon" href="assets/img/logo-geosai.webp">
+<script src="assets/js/theme.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/ecoregions.css">
+<title>Ekoregion Dunia 3D — GeoSAI</title>
+</head>
+<body data-page="ecoregions">
+<a class="skip-link" href="#globe">Langsung ke globe</a>
+<header class="site-header" id="site-header"></header>
+<main class="eco-page">
+<div class="container">
+  <div class="eco-layout">
+    <section class="eco-viewer" aria-label="Penjelajah ekoregion dunia">
+      <div class="eco-topline">
+        <div class="eco-heading">
+          <h1>Ekoregion Dunia 3D</h1>
+          <p id="eco-status" role="status">Memuat globe…</p>
+          <noscript><p>Aktifkan JavaScript untuk membuka globe.</p></noscript>
+        </div>
+        <div class="eco-tools">
+          <label for="eco-mode">Warna</label>
+          <select id="eco-mode" disabled>
+            <option value="ecoregion">Ekoregion</option>
+            <option value="biome">Bioma</option>
+          </select>
+          <select id="eco-location" aria-label="Fokus wilayah" disabled>
+            <option value="world">Global</option>
+            <option value="indonesia">Indonesia</option>
+            <option value="africa">Afrika</option>
+            <option value="asia">Asia</option>
+            <option value="europe">Eropa</option>
+            <option value="northAmerica">Amerika Utara</option>
+            <option value="southAmerica">Amerika Selatan</option>
+            <option value="oceania">Oseania</option>
+            <option value="antarctica">Antarktika</option>
+          </select>
+          <button id="eco-reset" type="button" class="btn btn-primary" disabled>Atur ulang</button>
+        </div>
+      </div>
+      <div class="eco-stage">
+        <div id="globe" role="region" aria-label="Globe ekoregion 3D interaktif" aria-describedby="eco-help"></div>
+      </div>
+      <div class="eco-info">
+        <p id="eco-legend-text"><strong>Warna: ekoregion</strong> · garis: batas ekoregion.</p>
+        <p id="eco-help">Geser: putar · cubit/scroll: zoom · pilih wilayah: detail.</p>
+      </div>
+    </section>
+    <aside class="eco-sidebar panel" aria-label="Informasi ekoregion">
+      <h2>Ekoregion terpilih</h2>
+      <p id="eco-selection">Pilih wilayah pada globe.</p>
+      <dl id="eco-details" hidden></dl>
+      <details class="eco-source" id="eco-biome-legend">
+        <summary>Legenda 14 bioma</summary>
+        <ul id="eco-legend" class="eco-legend"></ul>
+      </details>
+      <details class="eco-source">
+        <summary>Sumber &amp; metode</summary>
+        <p>RESOLVE Ecoregions 2017: 846 ekoregion daratan, 14 bioma, 8 realm biogeografi; batuan dan es ditampilkan sebagai kategori tambahan. Warna sumber, batas disederhanakan untuk visualisasi (0,04° dan tingkat zoom). Ekoregion bukan tutupan lahan terkini atau batas administrasi.</p>
+        <p><a href="https://ecoregions.world/">Data RESOLVE</a> · <a href="https://doi.org/10.1093/biosci/bix014">Dinerstein dkk. (2017)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      </details>
+    </aside>
+  </div>
+</div>
+</main>
+<footer class="site-footer" id="site-footer"></footer>
+<script src="assets/js/config.js" defer></script>
+<script src="assets/js/app.js" defer></script>
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js" defer></script>
+<script src="https://unpkg.com/pmtiles@4.3.0/dist/pmtiles.js" defer></script>
+<script src="assets/js/ecoregions.js" defer></script>
+</body>
+</html>

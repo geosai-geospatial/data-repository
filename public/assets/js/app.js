@@ -82,6 +82,7 @@
       link("hipsometri.html", "Hipsometri 3D", page === "hipsometri") +
       link("proyek-karbon.html", "Proyek Karbon 3D", page === "carbon-projects") +
       link("ecoregions.html", "Ekoregion 3D", page === "ecoregions") +
+      link("komoditas.html", "Komoditas 3D", page === "crops") +
       link("curah-hujan.html", "Curah Hujan 3D", page === "rainfall") +
       link("musim.html", "Musim Dunia 3D", page === "seasons") +
       link("contact.html", "Kontak", page === "contact") +

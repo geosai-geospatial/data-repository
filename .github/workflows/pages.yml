@@ -31,6 +31,12 @@ on:
       - public/assets/css/seasons.css
       - test/seasons.test.js
       - test/seasons-browser.js
+      - scripts/build-crops.py
+      - public/komoditas.html
+      - public/assets/js/crops.js
+      - public/assets/css/crops.css
+      - test/crops.test.js
+      - test/crops-browser.js
   workflow_dispatch:
 
 permissions:
@@ -58,6 +64,11 @@ jobs:
       - name: Check seasons viewer
         run: node --test test/seasons.test.js
       - uses: actions/cache@v4
+        id: crops
+        with:
+          path: public/assets/data/mapspam2020
+          key: mapspam2020-v2r2-physical-area-${{ hashFiles('scripts/build-crops.py') }}
+      - uses: actions/cache@v4
         id: seasons
         with:
           path: public/assets/data/koppen-seasons-1991-2020.bin.gz
@@ -78,10 +89,24 @@ jobs:
           path: public/assets/data/resolve-ecoregions-2017.pmtiles
           key: ecoregions-2017-${{ hashFiles('scripts/build-ecoregions-tiles.py') }}
       - name: Install GDAL
-        if: steps.carbon-tiles.outputs.cache-hit != 'true' || steps.ecoregion-tiles.outputs.cache-hit != 'true' || steps.rainfall.outputs.cache-hit != 'true' || steps.seasons.outputs.cache-hit != 'true'
+        if: steps.carbon-tiles.outputs.cache-hit != 'true' || steps.ecoregion-tiles.outputs.cache-hit != 'true' || steps.rainfall.outputs.cache-hit != 'true' || steps.seasons.outputs.cache-hit != 'true' || steps.crops.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y gdal-bin python3-gdal
+      - name: Build MapSPAM 2020 physical area layers
+        if: steps.crops.outputs.cache-hit != 'true'
+        run: /usr/bin/python3 scripts/build-crops.py --output public/assets/data/mapspam2020
+      - name: Check MapSPAM crop viewer and actual layers
+        run: |
+          test -s public/assets/data/mapspam2020/dominant.bin.gz
+          node --test test/crops.test.js
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: mapspam2020-physical-area
+          path: public/assets/data/mapspam2020
+          if-no-files-found: error
+          compression-level: 0
       - name: Build Köppen–Geiger seasons raster
         if: steps.seasons.outputs.cache-hit != 'true'
         run: /usr/bin/python3 scripts/build-seasons.py --output public/assets/data/koppen-seasons-1991-2020.bin.gz
@@ -110,6 +135,17 @@ jobs:
       - name: Browser smoke test seasons globe
         if: github.event_name == 'pull_request'
         run: NODE_PATH="$RUNNER_TEMP/rain-test/node_modules" CHROME_PATH="$(command -v google-chrome)" node test/seasons-browser.js
+      - name: Browser smoke test crop globe
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p "$RUNNER_TEMP/crop-preview"
+          SCREEN_DIR="$RUNNER_TEMP/crop-preview" NODE_PATH="$RUNNER_TEMP/rain-test/node_modules" CHROME_PATH="$(command -v google-chrome)" node test/crops-browser.js
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: mapspam-globe-preview
+          path: ${{ runner.temp }}/crop-preview
+          if-no-files-found: error
       - name: Convert Zenodo GeoPackages to PMTiles
         if: steps.carbon-tiles.outputs.cache-hit != 'true'
         run: |

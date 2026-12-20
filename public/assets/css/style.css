@@ -87,7 +87,7 @@ svg { flex: none; }
 .nav a.nav-cta { background: var(--action); color: #fff; margin-left: 8px; }
 .nav a.nav-cta:hover { background: var(--action-hover); color: #fff; }
 
-@media (max-width: 1040px) {
+@media (max-width: 1200px) {
   .nav-toggle {
     display: inline-flex; min-height: 44px; border: 1px solid var(--border);
     color: var(--brand); background: var(--surface);
@@ -882,7 +882,7 @@ h1, .hero h1, .detail-head h1 { font-weight: 650; letter-spacing: -.045em; line-
 .theme-toggle:hover { background:var(--brand-soft); }
 .theme-sun, [data-theme="dark"] .theme-moon { display:none; }
 [data-theme="dark"] .theme-sun { display:block; }
-@media(max-width:1040px) { .site-header .logo { margin-right:auto; } .theme-toggle { order:0; } .nav-toggle { flex:none; } }
+@media(max-width:1200px) { .site-header .logo { margin-right:auto; } .theme-toggle { order:0; } .nav-toggle { flex:none; } }
 @media(max-width:360px) { .site-header .container { gap:6px; padding-inline:10px; } .logo { gap:6px; } .nav-toggle { padding-inline:9px; } }
 .search, .maker-form input, .maker-form select, .admin-form input, .admin-form textarea, .admin-form select { color:var(--text); }
 .explore-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:16px; }

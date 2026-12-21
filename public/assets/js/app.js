@@ -84,6 +84,7 @@
       link("ecoregions.html", "Ekoregion 3D", page === "ecoregions") +
       link("komoditas.html", "Komoditas 3D", page === "crops") +
       link("restorasi-pohon.html", "Restorasi Pohon 3D", page === "restoration") +
+      link("tinggi-kanopi.html", "Tinggi Kanopi 3D", page === "canopy") +
       link("curah-hujan.html", "Curah Hujan 3D", page === "rainfall") +
       link("musim.html", "Musim Dunia 3D", page === "seasons") +
       link("contact.html", "Kontak", page === "contact") +

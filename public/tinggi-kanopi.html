@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f9">
+<meta name="description" content="Globe sampel tinggi kanopi global Meta/WRI v1.">
+<title>Tinggi Kanopi Global 3D — GeoSAI</title>
+<link rel="icon" href="assets/img/logo-geosai.webp">
+<script src="assets/js/theme.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/canopy.css">
+</head>
+<body data-page="canopy">
+<a class="skip-link" href="#canopy-canvas">Langsung ke globe</a>
+<header class="site-header" id="site-header"></header>
+<main class="canopy-page">
+<div class="container">
+<div class="canopy-layout">
+<section class="canopy-viewer" aria-label="Globe tinggi kanopi dunia">
+  <div class="canopy-topline">
+    <div><h1>Tinggi Kanopi Global</h1><p id="canopy-status" role="status">Memuat Meta/WRI v1…</p></div>
+    <div class="canopy-tools">
+      <select id="canopy-region" aria-label="Fokus wilayah">
+        <option value="global">Global</option><option value="indonesia">Indonesia</option><option value="africa">Afrika</option><option value="asia">Asia</option><option value="europe">Eropa</option><option value="northAmerica">Amerika Utara</option><option value="southAmerica">Amerika Selatan</option><option value="oceania">Oseania</option>
+      </select>
+      <button class="btn btn-primary" id="canopy-reset" type="button">Atur ulang</button>
+    </div>
+  </div>
+  <div class="canopy-stage">
+    <canvas id="canopy-canvas" tabindex="0" aria-label="Globe tinggi kanopi 3D. Seret atau gunakan panah untuk berputar; cubit, scroll, atau tekan + dan − untuk zoom; tekan Enter untuk memilih pusat globe.">Canvas tidak tersedia.</canvas>
+    <div class="canopy-stage-error" id="canopy-error" role="alert" hidden></div>
+    <noscript><p>Aktifkan JavaScript untuk membuka globe.</p></noscript>
+  </div>
+  <div class="canopy-bottom">
+    <div class="canopy-scale-title"><strong id="canopy-legend-title">Rata-rata sampel tinggi kanopi (m)</strong><span>Meta/WRI v1</span></div>
+    <div id="canopy-legend" class="canopy-legend" aria-label="Legenda tinggi kanopi"></div>
+    <div class="canopy-bottom-row"><span>Geser: putar · cubit/scroll: zoom · ketuk: detail</span><span class="canopy-nodata"><i></i> Tanpa data</span></div>
+    <div class="canopy-options"><label><input id="canopy-coast" type="checkbox" checked> Garis pantai</label><label><input id="canopy-grid" type="checkbox"> Kisi 30°</label><label><input id="canopy-spin" type="checkbox"> Rotasi</label><span class="canopy-zoom" role="group" aria-label="Zoom globe"><button type="button" id="canopy-minus" aria-label="Perkecil">−</button><output id="canopy-zoom-level" aria-label="Tingkat zoom" title="Pembesaran relatif terhadap tampilan globe penuh (1×)">1×</output><button type="button" id="canopy-plus" aria-label="Perbesar">+</button></span></div>
+    <div class="canopy-mobile-value" id="canopy-mobile-value" aria-live="polite">Ketuk globe untuk melihat nilai.</div>
+  </div>
+</section>
+<aside class="panel canopy-sidebar">
+  <h2>Lokasi terpilih</h2>
+  <p id="canopy-coordinates">Ketuk lokasi pada globe.</p>
+  <div id="canopy-value" class="canopy-value" aria-live="polite">—</div>
+  <p id="canopy-class" class="canopy-muted">Rata-rata sampel tinggi kanopi (m)</p>
+  <p><a id="canopy-download" hidden target="_blank" rel="noopener">Unduh tile asli lokasi ini (GeoTIFF besar)</a></p>
+  <hr>
+  <h2>Tinggi kanopi</h2>
+  <dl><dt>Sumber</dt><dd>Meta &amp; WRI CHM v1 (2024)</dd><dt>Citra sumber</dt><dd>2009–2020 (80% dari 2018–2020)</dd><dt>Resolusi asli</dt><dd>~1 m</dd><dt>Grid sampel</dt><dd>2,8125° bujur (z7 Web Mercator)</dd></dl>
+  <details open><summary>Cara membaca</summary><p>Warna menunjukkan rata-rata 384 piksel sampel dari satu tile sumber per sel z7, bukan rata-rata seluruh sel. Sampel ditampilkan hanya pada jejak tile sumber yang terdaftar. Tinggi diukur dari permukaan tanah hingga puncak vegetasi.</p></details>
+  <details><summary>Sumber &amp; batasan</summary><p>Ini visualisasi edukatif kasar, bukan peta 1 m, pengukuran titik, atau estimasi biomassa. Nilai nol adalah nilai sampel mentah; area tanpa tile ditampilkan abu-abu. Mask awan tambahan tidak diterapkan. Lebar sel sekitar 313 km di ekuator dan lebih kecil di lintang tinggi. Zoom tidak memperhalus data. Citra diperoleh pada tahun yang berbeda; tinggi pohon besar dan berbagai bioma memiliki ketidakpastian.</p><p><a href="https://gee-community-catalog.org/projects/meta_trees/">GEE Community Catalog</a> · <a href="https://registry.opendata.aws/dataforgood-fb-forests/">Data Meta/WRI AWS v1</a> · <a href="https://doi.org/10.1016/j.rse.2023.113888">Tolan et al. (2024)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p><p>Meta and WRI (2024), High Resolution Canopy Height Maps. Source imagery © 2016 Maxar. Diakses dari AWS; lihat metode di dokumentasi repository.</p></details>
+  <p><a href="https://meta-forest-monitoring-okw37.projects.earthengine.app/view/canopyheight">Buka peta sumber untuk inspeksi lokal</a></p>
+</aside>
+</div>
+</div>
+</main>
+<footer class="site-footer" id="site-footer"></footer>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/geoiddata.js"></script>
+<script src="assets/js/canopy.js"></script>
+</body>
+</html>

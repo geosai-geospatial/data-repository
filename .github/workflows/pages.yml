@@ -44,6 +44,13 @@ on:
       - test/restoration.test.js
       - test/restoration-browser.js
       - test/restoration-raster.py
+      - scripts/build-canopy.py
+      - public/tinggi-kanopi.html
+      - public/assets/js/canopy.js
+      - public/assets/css/canopy.css
+      - test/canopy.test.js
+      - test/canopy-browser.js
+      - test/canopy-sampling.py
   workflow_dispatch:
 
 permissions:
@@ -100,6 +107,27 @@ jobs:
         with:
           path: public/assets/data/bastin-restoration-2019.bin.gz
           key: ethz-bastin-2019-restoration-005-${{ hashFiles('scripts/build-restoration.py') }}
+      - uses: actions/cache@v4
+        id: canopy
+        with:
+          path: public/assets/data/meta-canopy-v1-sampled.bin.gz
+          key: meta-wri-canopy-v1-z7-sampled-${{ hashFiles('scripts/build-canopy.py') }}
+      - name: Check canopy sampler
+        run: python3 test/canopy-sampling.py
+      - name: Build Meta/WRI v1 sampled canopy overview
+        if: steps.canopy.outputs.cache-hit != 'true'
+        run: python3 scripts/build-canopy.py --output public/assets/data/meta-canopy-v1-sampled.bin.gz
+      - name: Check actual canopy grid and viewer
+        run: |
+          test -s public/assets/data/meta-canopy-v1-sampled.bin.gz
+          node --test test/canopy.test.js
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: meta-canopy-v1-sampled
+          path: public/assets/data/meta-canopy-v1-sampled.bin.gz
+          if-no-files-found: error
+          compression-level: 0
       - name: Install GDAL
         if: steps.carbon-tiles.outputs.cache-hit != 'true' || steps.ecoregion-tiles.outputs.cache-hit != 'true' || steps.rainfall.outputs.cache-hit != 'true' || steps.seasons.outputs.cache-hit != 'true' || steps.crops.outputs.cache-hit != 'true' || steps.restoration.outputs.cache-hit != 'true'
         run: |
@@ -161,6 +189,17 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/rain-test" --no-save playwright-core@1.51.1
           NODE_PATH="$RUNNER_TEMP/rain-test/node_modules" CHROME_PATH="$(command -v google-chrome)" node test/rainfall-browser.js
+      - name: Browser smoke test canopy globe
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p "$RUNNER_TEMP/canopy-preview"
+          SCREEN_DIR="$RUNNER_TEMP/canopy-preview" NODE_PATH="$RUNNER_TEMP/rain-test/node_modules" CHROME_PATH="$(command -v google-chrome)" node test/canopy-browser.js
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: canopy-globe-preview
+          path: ${{ runner.temp }}/canopy-preview
+          if-no-files-found: error
       - name: Browser smoke test restoration globe
         if: github.event_name == 'pull_request'
         run: |
